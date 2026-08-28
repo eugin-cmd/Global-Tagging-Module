@@ -1,0 +1,802 @@
+<title>Antz Quick Tagging</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+<style>
+/* ---------- tokens: surround (theme aware) ---------- */
+:root{
+  --bg:#EEF1EE;
+  --bg-2:#E4E9E5;
+  --surface:#FFFFFF;
+  --ink:#17211C;
+  --ink-2:#5C6B62;
+  --ink-3:#86958C;
+  --line:#D2DAD4;
+  --line-soft:#E2E8E3;
+  --accent:#0F7A52;
+  --accent-soft:#DCEDE4;
+  --shadow:0 24px 60px -20px rgba(16,32,24,.30), 0 2px 8px rgba(16,32,24,.06);
+
+  /* ---------- tokens: the app inside the device (fixed world) ---------- */
+  --app-bg:#F4F7F5;
+  --app-surface:#FFFFFF;
+  --app-ink:#14201B;
+  --app-ink-2:#66766C;
+  --app-ink-3:#95A39A;
+  --app-line:#E2E9E4;
+  --app-line-2:#EEF2EF;
+  --app-green:#0F7A52;
+  --app-green-ink:#0B5C3E;
+  --app-green-soft:#E4F1EA;
+  --app-chip:#EFF3F0;
+  --app-chip-ink:#3A4A41;
+  --app-amber:#C98A16;
+  --app-rose:#B4485C;
+  --app-slate:#647A8A;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D120F;
+    --bg-2:#141B17;
+    --surface:#131A16;
+    --ink:#E8EEE9;
+    --ink-2:#9AA9A0;
+    --ink-3:#71827a;
+    --line:#243029;
+    --line-soft:#1D2721;
+    --accent:#54CF9F;
+    --accent-soft:#16281F;
+    --shadow:0 30px 70px -20px rgba(0,0,0,.75), 0 2px 8px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D120F;
+  --bg-2:#141B17;
+  --surface:#131A16;
+  --ink:#E8EEE9;
+  --ink-2:#9AA9A0;
+  --ink-3:#71827a;
+  --line:#243029;
+  --line-soft:#1D2721;
+  --accent:#54CF9F;
+  --accent-soft:#16281F;
+  --shadow:0 30px 70px -20px rgba(0,0,0,.75), 0 2px 8px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
+
+/* ---------- studio shell ---------- */
+.studio{max-width:1120px;margin:0 auto;padding:40px 24px 72px;}
+.mast{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;padding-bottom:20px;border-bottom:1px solid var(--line);}
+.mast__title{
+  font-family:"Bricolage Grotesque","Hanken Grotesk",sans-serif;
+  font-weight:700;font-size:clamp(26px,3.4vw,38px);letter-spacing:-.022em;
+  margin:0;text-wrap:balance;
+}
+.mast__sub{margin:0;color:var(--ink-2);font-size:15px;max-width:56ch;}
+.mast__flag{
+  margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:11px;
+  letter-spacing:.10em;text-transform:uppercase;color:var(--ink-3);
+  border:1px solid var(--line);border-radius:999px;padding:5px 11px;white-space:nowrap;
+}
+
+.stage{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:44px;align-items:start;margin-top:36px;}
+@media (max-width:860px){ .stage{grid-template-columns:1fr;gap:32px;} }
+
+/* ---------- device ---------- */
+.device{
+  background:var(--surface);border:1px solid var(--line);border-radius:34px;padding:10px;
+  box-shadow:var(--shadow);justify-self:center;width:100%;max-width:390px;
+}
+.screen{
+  position:relative;overflow:hidden;border-radius:26px;background:var(--app-bg);
+  height:min(760px,78vh);min-height:560px;color:var(--app-ink);
+  display:flex;flex-direction:column;
+}
+@media (max-width:860px){ .screen{height:min(700px,80vh);} }
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+
+/* ---------- photo header ---------- */
+.photo{position:relative;height:224px;overflow:hidden;background:linear-gradient(157deg,#22301F 0%,#5C4526 42%,#A9772F 78%,#C89A45 100%);}
+.photo__stripes{
+  position:absolute;inset:-20% -10%;
+  background:repeating-linear-gradient(102deg,rgba(24,16,8,0) 0 16px,rgba(24,16,8,.34) 18px 30px,rgba(24,16,8,0) 34px 54px);
+  filter:blur(.4px);
+}
+.photo__glow{position:absolute;inset:0;background:radial-gradient(120% 80% at 74% 26%,rgba(255,214,150,.34),transparent 60%);}
+.photo__scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,18,14,.46) 0%,rgba(12,18,14,.06) 34%,rgba(12,18,14,.72) 100%);}
+.photo__nav{position:relative;display:flex;justify-content:space-between;padding:14px 14px 0;}
+.photo__body{position:relative;padding:10px 16px 14px;color:#fff;}
+.iconbtn{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(10,16,12,.34);color:#fff;backdrop-filter:blur(6px);
+}
+.iconbtn svg{width:17px;height:17px;}
+.name{font-family:"Bricolage Grotesque","Hanken Grotesk",sans-serif;font-weight:700;font-size:27px;letter-spacing:-.02em;margin:0;line-height:1.1;}
+.latin{margin:1px 0 7px;font-style:italic;font-size:12.5px;opacity:.84;}
+.facts{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0;font-size:12px;font-weight:500;opacity:.95;}
+.facts span b{font-weight:600;opacity:.72;font-weight:500;}
+.headtags{position:relative;display:flex;flex-wrap:wrap;gap:5px;padding:0 16px 14px;}
+.headtag{
+  background:rgba(255,255,255,.92);color:#2A3A31;border-radius:999px;
+  padding:3px 9px;font-size:11px;font-weight:600;letter-spacing:.005em;
+}
+.headtag--more{background:rgba(10,16,12,.42);color:#fff;backdrop-filter:blur(4px);}
+
+/* ---------- body ---------- */
+.sheetless{background:var(--app-surface);border-radius:18px 18px 0 0;margin-top:-14px;position:relative;padding-bottom:28px;min-height:340px;}
+.tabs{display:flex;gap:2px;padding:4px 8px 0;border-bottom:1px solid var(--app-line);}
+.tab{flex:1;padding:13px 4px 11px;font-size:13.5px;font-weight:600;color:var(--app-ink-3);border-bottom:2px solid transparent;margin-bottom:-1px;}
+.tab.is-active{color:var(--app-green);border-bottom-color:var(--app-green);}
+
+.block{padding:18px 16px 4px;}
+.eyebrow{
+  display:flex;align-items:baseline;gap:8px;margin:0 0 11px;
+  font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:500;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--app-ink-3);
+}
+.eyebrow__note{margin-left:auto;letter-spacing:.04em;text-transform:none;font-size:10.5px;font-family:"Hanken Grotesk",sans-serif;}
+
+/* quick add row */
+.quickrow{display:flex;flex-wrap:wrap;gap:8px;}
+.qchip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--app-green-soft);color:var(--app-green-ink);
+  border:1px solid #C6E2D3;border-radius:999px;padding:9px 14px 9px 11px;
+  font-size:13.5px;font-weight:600;transition:transform .12s ease,background .12s ease;
+}
+.qchip:active{transform:scale(.955);background:#D3E9DE;}
+.qchip svg{width:13px;height:13px;flex:none;}
+.qchip--more{background:transparent;color:var(--app-ink-2);border:1px dashed var(--app-line);font-weight:500;padding:9px 14px;}
+.qchip--more:active{background:var(--app-line-2);}
+.qchip.is-new{animation:pop .34s cubic-bezier(.2,.9,.3,1.2);}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* applied list */
+.applied{display:flex;flex-wrap:wrap;gap:7px;}
+.achip{
+  display:inline-flex;align-items:center;gap:0;
+  background:var(--app-chip);color:var(--app-chip-ink);border-radius:999px;
+  font-size:13px;font-weight:600;overflow:hidden;
+}
+.achip__label{display:inline-flex;align-items:center;gap:6px;padding:8px 4px 8px 12px;}
+.achip__x{padding:8px 11px 8px 6px;color:var(--app-ink-3);display:grid;place-items:center;}
+.achip__x svg{width:11px;height:11px;}
+.achip__x:active{color:var(--app-rose);}
+.dot{width:6px;height:6px;border-radius:50%;flex:none;}
+.dot--low{background:var(--app-slate);}
+.dot--moderate{background:var(--app-amber);}
+.dot--high{background:var(--app-rose);}
+.achip.is-new{animation:pop .34s cubic-bezier(.2,.9,.3,1.2);}
+.empty{color:var(--app-ink-3);font-size:13px;padding:2px 0 8px;}
+
+/* ---------- scrim + sheets ---------- */
+.scrim{position:absolute;inset:0;background:rgba(14,24,18,.42);opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:5;}
+.scrim.is-open{opacity:1;pointer-events:auto;}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;z-index:6;
+  background:var(--app-surface);border-radius:20px 20px 0 0;
+  display:flex;flex-direction:column;max-height:88%;
+  transform:translateY(102%);transition:transform .28s cubic-bezier(.22,.8,.3,1);
+  box-shadow:0 -14px 40px rgba(14,24,18,.16);
+}
+.sheet.is-open{transform:translateY(0);}
+.sheet__grip{width:36px;height:4px;border-radius:99px;background:var(--app-line);margin:8px auto 0;flex:none;}
+.sheet__head{display:flex;align-items:center;gap:10px;padding:12px 16px 12px;flex:none;}
+.sheet__head h2{font-size:16.5px;font-weight:700;margin:0;letter-spacing:-.012em;}
+.sheet__close{margin-left:auto;width:30px;height:30px;border-radius:50%;background:var(--app-line-2);display:grid;place-items:center;color:var(--app-ink-2);}
+.sheet__close svg{width:12px;height:12px;}
+
+.search{display:flex;align-items:center;gap:9px;margin:0 16px 6px;padding:0 13px;background:var(--app-bg);border:1px solid var(--app-line);border-radius:12px;flex:none;}
+.search svg{width:15px;height:15px;color:var(--app-ink-3);flex:none;}
+.search input{
+  flex:1;border:0;background:none;outline:none;padding:12px 0;font:inherit;font-size:14.5px;color:var(--app-ink);
+}
+.search input::placeholder{color:var(--app-ink-3);}
+
+.sheet__body{overflow-y:auto;padding:10px 16px 12px;flex:1;overscroll-behavior:contain;}
+.group{margin-bottom:16px;}
+.group:last-child{margin-bottom:2px;}
+.group__label{
+  font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--app-ink-3);margin:0 0 9px;
+}
+.pool{display:flex;flex-wrap:wrap;gap:7px;}
+.pchip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--app-chip);color:var(--app-chip-ink);border:1px solid transparent;
+  border-radius:999px;padding:9px 13px;font-size:13.5px;font-weight:600;
+  transition:background .12s ease,color .12s ease,transform .12s ease;
+}
+.pchip:active{transform:scale(.955);}
+.pchip.is-on{background:var(--app-green);color:#fff;}
+.pchip__badge{
+  font-family:"JetBrains Mono",monospace;font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--app-ink-3);border-left:1px solid var(--app-line);padding-left:6px;
+}
+.pchip.is-on .pchip__badge{color:rgba(255,255,255,.72);border-left-color:rgba(255,255,255,.3);}
+.pchip__tick{width:12px;height:12px;display:none;}
+.pchip.is-on .pchip__tick{display:block;}
+
+.create{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  border:1px dashed var(--app-line);border-radius:12px;padding:12px 13px;color:var(--app-ink);
+  font-size:13.5px;font-weight:500;background:var(--app-bg);
+}
+.create b{font-weight:700;}
+.create svg{width:15px;height:15px;color:var(--app-green);flex:none;}
+.create small{display:block;color:var(--app-ink-3);font-size:11.5px;font-weight:500;margin-top:1px;}
+.noresult{color:var(--app-ink-3);font-size:13px;padding:4px 0 10px;}
+
+.sheet__foot{flex:none;border-top:1px solid var(--app-line);padding:11px 16px calc(14px + env(safe-area-inset-bottom));background:var(--app-surface);}
+.selrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.selrow:empty{display:none;}
+.selchip{display:inline-flex;align-items:center;gap:5px;background:var(--app-green-soft);color:var(--app-green-ink);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600;}
+.cta{
+  width:100%;background:var(--app-green);color:#fff;border-radius:13px;padding:14px;
+  font-size:15px;font-weight:700;letter-spacing:-.005em;transition:opacity .15s ease,transform .12s ease;
+}
+.cta:active{transform:scale(.99);}
+.cta[disabled]{background:var(--app-line);color:var(--app-ink-3);cursor:default;}
+
+/* priority sheet */
+.plabel{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--app-ink-3);margin:2px 0 9px;}
+.seg{display:flex;gap:6px;margin-bottom:20px;}
+.seg button{
+  flex:1;padding:11px 4px;border-radius:10px;background:var(--app-chip);color:var(--app-chip-ink);
+  font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.seg button.is-on{background:var(--app-green);color:#fff;}
+.seg button.is-on .dot{box-shadow:0 0 0 2px rgba(255,255,255,.5);}
+.remove{
+  width:100%;border:1px solid #E8CDD3;color:var(--app-rose);border-radius:12px;padding:13px;
+  font-size:14px;font-weight:600;background:#FDF6F7;
+}
+.hintline{color:var(--app-ink-3);font-size:12px;margin:0 0 16px;line-height:1.45;}
+
+/* toast */
+.toast{
+  position:absolute;left:12px;right:12px;bottom:14px;z-index:8;
+  display:flex;align-items:center;gap:12px;
+  background:#14201B;color:#F1F6F2;border-radius:13px;padding:12px 12px 12px 15px;
+  font-size:13.5px;font-weight:500;box-shadow:0 12px 30px rgba(10,20,14,.3);
+  transform:translateY(140%);transition:transform .3s cubic-bezier(.22,.8,.3,1);
+}
+.toast.is-open{transform:translateY(0);}
+.toast span{flex:1;}
+.toast button{
+  font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.11em;text-transform:uppercase;
+  font-weight:700;color:#7FE3B4;padding:6px 9px;border-radius:8px;background:rgba(127,227,180,.12);
+}
+
+/* ---------- rail ---------- */
+.rail{display:flex;flex-direction:column;gap:22px;}
+.ledger{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px;}
+.ledger__head{
+  font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-3);margin:0 0 16px;
+}
+.meter{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;}
+.meter__num{
+  font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;
+  font-size:34px;font-weight:700;line-height:1;letter-spacing:-.03em;
+}
+.meter__num--now{color:var(--accent);}
+.meter__num--old{color:var(--ink-3);}
+.meter__label{font-size:13px;color:var(--ink-2);line-height:1.3;}
+.meter__label b{display:block;color:var(--ink);font-weight:600;font-size:13.5px;}
+.meter__rule{grid-column:1/-1;height:1px;background:var(--line-soft);margin:12px 0;}
+.saved{
+  grid-column:1/-1;display:flex;align-items:baseline;gap:8px;
+  font-size:13px;color:var(--ink-2);
+}
+.saved b{font-family:"JetBrains Mono",monospace;font-size:15px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;}
+.ledger__foot{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft);}
+.ledger__note{font-size:11.5px;color:var(--ink-3);line-height:1.4;flex:1;}
+.reset{
+  font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.11em;text-transform:uppercase;
+  font-weight:500;color:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;white-space:nowrap;
+}
+.reset:hover{border-color:var(--ink-3);color:var(--ink);}
+
+.notes h3{
+  font-family:"Bricolage Grotesque","Hanken Grotesk",sans-serif;
+  font-size:19px;font-weight:700;letter-spacing:-.015em;margin:0 0 12px;
+}
+.notes ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px;counter-reset:step;}
+.notes li{display:grid;grid-template-columns:auto 1fr;gap:12px;font-size:14px;color:var(--ink-2);line-height:1.5;}
+.notes li::before{
+  counter-increment:step;content:counter(step);
+  font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;
+  width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent);margin-top:2px;
+}
+.notes b{color:var(--ink);font-weight:600;}
+.cuts{border-top:1px solid var(--line);padding-top:20px;}
+.cuts h3{font-family:"Bricolage Grotesque","Hanken Grotesk",sans-serif;font-size:19px;font-weight:700;letter-spacing:-.015em;margin:0 0 12px;}
+.cuts dl{margin:0;display:flex;flex-direction:column;gap:13px;}
+.cuts dt{font-size:13.5px;font-weight:600;color:var(--ink);}
+.cuts dd{margin:1px 0 0;font-size:13px;color:var(--ink-2);line-height:1.5;}
+.cuts dt s{color:var(--ink-3);text-decoration-thickness:1px;}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important;}
+}
+</style>
+
+<div class="studio">
+  <header class="mast">
+    <div>
+      <h1 class="mast__title">One tap to tag</h1>
+      <p class="mast__sub">A rebuild of the Antz global tagging flow for a keeper standing at an enclosure with one hand free.</p>
+    </div>
+    <span class="mast__flag">Prototype &middot; not production</span>
+  </header>
+
+  <div class="stage">
+    <div class="device">
+      <div class="screen" id="screen">
+        <div class="scroll">
+          <div class="photo">
+            <div class="photo__stripes"></div>
+            <div class="photo__glow"></div>
+            <div class="photo__scrim"></div>
+            <div class="photo__nav">
+              <button class="iconbtn" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+              <button class="iconbtn" aria-label="More options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button>
+            </div>
+            <div class="photo__body">
+              <h2 class="name">Shera</h2>
+              <p class="latin">Panthera tigris tigris</p>
+              <div class="facts">
+                <span><b>Sex</b> Male</span><span><b>Age</b> 4y</span><span><b>Enclosure</b> LR07</span><span><b>AID</b> 12345678</span>
+              </div>
+            </div>
+            <div class="headtags" id="headTags"></div>
+          </div>
+
+          <div class="sheetless">
+            <nav class="tabs">
+              <button class="tab is-active">Tags</button>
+              <button class="tab">Medical</button>
+              <button class="tab">Enclosures</button>
+            </nav>
+
+            <section class="block">
+              <h3 class="eyebrow">Quick add <span class="eyebrow__note">ranked by your use</span></h3>
+              <div class="quickrow" id="quickRow"></div>
+            </section>
+
+            <section class="block">
+              <h3 class="eyebrow">On Shera <span class="eyebrow__note" id="appliedCount"></span></h3>
+              <div class="applied" id="appliedList"></div>
+            </section>
+          </div>
+        </div>
+
+        <div class="scrim" id="scrim"></div>
+
+        <div class="sheet" id="addSheet" role="dialog" aria-label="Add tags to Shera" aria-modal="true">
+          <div class="sheet__grip"></div>
+          <div class="sheet__head">
+            <h2>Add tags to Shera</h2>
+            <button class="sheet__close" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            <input id="search" type="text" placeholder="Search tags" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="sheet__body" id="pool"></div>
+          <div class="sheet__foot">
+            <div class="selrow" id="selRow"></div>
+            <button class="cta" id="commit" disabled>Select tags to add</button>
+          </div>
+        </div>
+
+        <div class="sheet" id="tagSheet" role="dialog" aria-modal="true">
+          <div class="sheet__grip"></div>
+          <div class="sheet__head">
+            <h2 id="tagSheetTitle">Tag</h2>
+            <button class="sheet__close" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="sheet__body">
+            <p class="plabel">Priority</p>
+            <div class="seg" id="prioSeg"></div>
+            <p class="hintline">Priority is optional and only narrows filters &mdash; it never blocks adding a tag.</p>
+            <button class="remove" id="removeBtn">Remove from Shera</button>
+          </div>
+        </div>
+
+        <div class="toast" id="toast"><span id="toastText"></span><button id="undoBtn">Undo</button></div>
+      </div>
+    </div>
+
+    <aside class="rail">
+      <div class="ledger">
+        <p class="ledger__head">Live tap ledger</p>
+        <div class="meter">
+          <div class="meter__num meter__num--now" id="tapsNow">0</div>
+          <div class="meter__label"><b>This prototype</b>taps you have actually spent</div>
+          <div class="meter__rule"></div>
+          <div class="meter__num meter__num--old" id="tapsOld">0</div>
+          <div class="meter__label"><b>Current Antz build</b>same tags, 4 taps and 2 sheets each</div>
+          <div class="meter__rule"></div>
+          <div class="saved"><b id="saved">0</b> taps saved across <span id="addCount">0 tags</span></div>
+        </div>
+        <div class="ledger__foot">
+          <p class="ledger__note">Your usage is remembered, so the quick-add row re-ranks as you work.</p>
+          <button class="reset" id="resetBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="notes">
+        <h3>Try it in this order</h3>
+        <ol>
+          <li><span>Tap <b>Sick</b> in the quick row. It is applied instantly &mdash; no sheet, no confirm. Undo lives in the toast.</span></li>
+          <li><span>Open <b>More</b>, then tap three chips and commit once. Public and private tags share one list; yours are badged.</span></li>
+          <li><span>Search <b>coughing</b>. Instead of a permission error, you are offered the private tag you are allowed to create.</span></li>
+          <li><span>Add the same tag four or five times and watch the quick row re-rank itself around what you actually use.</span></li>
+          <li><span>Tap an applied chip to set priority &mdash; the step that used to sit in everyone's way.</span></li>
+        </ol>
+      </div>
+
+      <div class="cuts">
+        <h3>What was removed</h3>
+        <dl>
+          <dt><s>The second sheet</s></dt>
+          <dd>A whole screen existed to host a three-option priority toggle. Priority moved onto the applied chip, where it is edited by the few people who need it.</dd>
+          <dt><s>The Public / Private fork</s></dt>
+          <dd>That split is about who owns the word, not who sees the animal. It is now a badge inside one search, not a decision made before you have chosen a tag.</dd>
+          <dt><s>The permission dead end</s></dt>
+          <dd>Nobody is told no. A keeper who cannot extend the shared vocabulary is handed the private tag they can create, in place.</dd>
+          <dt><s>The speed-dial button</s></dt>
+          <dd>Three unlabelled icons, one of them a home button. The quick row does its only real job.</dd>
+        </dl>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var ORG = ["Aggressive","Anaesthesia Due","In Transit","Sick","Abnormal Behaviour","Chronic Condition",
+    "Medication Due","Special Diet","Elderly","Nocturnal","Not Eating","Limping","Vaccination Due",
+    "Quarantine","Pregnant","Weight Loss","Enrichment Due","Hand Reared","Under Observation","Dental Issue"];
+  var MINE = ["Night Watch","Vet Follow-up","Photo Needed"];
+
+  var SEED_USE = { "Sick":14, "Limping":11, "Not Eating":9, "Medication Due":6, "Under Observation":5,
+    "Night Watch":4, "Aggressive":3, "In Transit":3, "Vaccination Due":2, "Special Diet":2 };
+  var SEED_DAYS = { "Sick":1, "Limping":2, "Not Eating":3, "Medication Due":6, "Under Observation":9,
+    "Night Watch":4, "Aggressive":12, "In Transit":15, "Vaccination Due":20, "Special Diet":22 };
+
+  var START_APPLIED = ["Aggressive","Anaesthesia Due","In Transit","Abnormal Behaviour","Special Diet",
+    "Elderly","Nocturnal","Under Observation","Chronic Condition","Dental Issue","Hand Reared","Quarantine"];
+
+  var DAY = 86400000;
+  var KEY = "antz-tagging-v1";
+  var OLD_COST = 4;               // taps per tag in the current Antz build
+  var state, taps = 0, tagsAdded = 0, lastAction = null, toastTimer = null, activeTagId = null;
+
+  function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
+
+  function freshState() {
+    var now = Date.now(), vocab = {};
+    function add(label, scope) {
+      var id = slug(label);
+      vocab[id] = { id: id, label: label, scope: scope,
+        uses: SEED_USE[label] || 0,
+        last: SEED_DAYS[label] != null ? now - SEED_DAYS[label] * DAY : 0 };
+    }
+    ORG.forEach(function (l) { add(l, "org"); });
+    MINE.forEach(function (l) { add(l, "mine"); });
+    return {
+      vocab: vocab,
+      applied: START_APPLIED.map(function (l) { return { id: slug(l), priority: null }; })
+    };
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && p.vocab && p.applied) return p;
+      }
+    } catch (e) { /* private mode, blocked storage — fall through */ }
+    return freshState();
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* nothing to do */ }
+  }
+
+  /* ranking: how often, warmed by how recently */
+  function score(t) {
+    var days = t.last ? (Date.now() - t.last) / DAY : 999;
+    return t.uses * (1 + 2 * Math.exp(-days / 7));
+  }
+  function appliedIds() { return state.applied.map(function (a) { return a.id; }); }
+  function isApplied(id) { return appliedIds().indexOf(id) > -1; }
+  function tag(id) { return state.vocab[id]; }
+  function allTags() {
+    return Object.keys(state.vocab).map(function (k) { return state.vocab[k]; });
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var svgPlus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  var svgX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  var svgTick = '<svg class="pchip__tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
+  /* ---------- rendering ---------- */
+  function renderHead() {
+    var el = $("headTags"), ids = appliedIds(), shown = ids.slice(0, 4), rest = ids.length - shown.length;
+    el.innerHTML = shown.map(function (id) {
+      return '<span class="headtag">' + esc(tag(id).label) + "</span>";
+    }).join("") + (rest > 0 ? '<span class="headtag headtag--more">+' + rest + "</span>" : "");
+  }
+
+  function renderQuick(newIds) {
+    var avail = allTags().filter(function (t) { return !isApplied(t.id); });
+    var used = avail.filter(function (t) { return t.uses > 0; });
+    used.sort(function (a, b) { return score(b) - score(a); });
+    var top = used.slice(0, 3);
+    /* nothing used yet, or everything used is already applied: fall back to the shared list */
+    if (top.length < 3) {
+      avail.filter(function (t) { return t.scope === "org" && top.indexOf(t) === -1; })
+        .sort(function (a, b) { return a.label.localeCompare(b.label); })
+        .slice(0, 3 - top.length)
+        .forEach(function (t) { top.push(t); });
+    }
+    $("quickRow").innerHTML = top.map(function (t) {
+      var isNew = newIds && newIds.indexOf(t.id) > -1;
+      return '<button class="qchip' + (isNew ? " is-new" : "") + '" data-quick="' + t.id + '">' +
+        svgPlus + esc(t.label) + "</button>";
+    }).join("") + '<button class="qchip qchip--more" data-more>More&hellip;</button>';
+  }
+
+  function renderApplied(newIds) {
+    var el = $("appliedList"), list = state.applied;
+    $("appliedCount").textContent = list.length + (list.length === 1 ? " tag" : " tags");
+    if (!list.length) { el.innerHTML = '<p class="empty">No tags on Shera yet.</p>'; return; }
+    el.innerHTML = list.map(function (a) {
+      var t = tag(a.id), isNew = newIds && newIds.indexOf(a.id) > -1;
+      var dot = a.priority ? '<span class="dot dot--' + a.priority + '"></span>' : "";
+      return '<span class="achip' + (isNew ? " is-new" : "") + '">' +
+        '<button class="achip__label" data-open-tag="' + a.id + '">' + dot + esc(t.label) + "</button>" +
+        '<button class="achip__x" data-remove="' + a.id + '" aria-label="Remove ' + esc(t.label) + '">' + svgX + "</button>" +
+        "</span>";
+    }).join("");
+  }
+
+  function renderLedger() {
+    $("tapsNow").textContent = taps;
+    $("tapsOld").textContent = tagsAdded * OLD_COST;
+    var diff = tagsAdded * OLD_COST - taps;
+    $("saved").textContent = diff > 0 ? diff : 0;
+    $("addCount").textContent = tagsAdded + (tagsAdded === 1 ? " tag" : " tags");
+  }
+
+  function renderAll(newIds) {
+    renderHead(); renderQuick(newIds); renderApplied(newIds); renderLedger(); save();
+  }
+
+  /* ---------- the add sheet ---------- */
+  var selected = [];
+
+  function renderPool() {
+    var q = $("search").value.trim(), lower = q.toLowerCase();
+    var avail = allTags().filter(function (t) { return !isApplied(t.id); });
+    var html = "";
+
+    if (q) {
+      var hits = avail.filter(function (t) { return t.label.toLowerCase().indexOf(lower) > -1; });
+      hits.sort(function (a, b) { return score(b) - score(a); });
+      html += group("Matches", hits);
+      if (!hits.length) html += '<p class="noresult">No tag matches &ldquo;' + esc(q) + '&rdquo;.</p>';
+      var exact = allTags().some(function (t) { return t.label.toLowerCase() === lower; });
+      if (!exact) {
+        html += '<button class="create" data-create>' + svgPlus +
+          '<span>Create <b>&ldquo;' + esc(q) + '&rdquo;</b> as your private tag' +
+          "<small>Only admins can extend the shared list &mdash; this one is yours</small></span></button>";
+      }
+    } else {
+      var recent = avail.filter(function (t) { return t.last > 0; });
+      recent.sort(function (a, b) { return b.last - a.last; });
+      recent = recent.slice(0, 5);
+      var rest = avail.filter(function (t) { return recent.indexOf(t) === -1; });
+      rest.sort(function (a, b) { return a.label.localeCompare(b.label); });
+      if (recent.length) html += group("Recent", recent);
+      html += group("All tags", rest);
+    }
+    $("pool").innerHTML = html;
+  }
+
+  function esc(s) {
+    return s.replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  function group(label, list) {
+    if (!list.length) return "";
+    return '<div class="group"><p class="group__label">' + label + '</p><div class="pool">' +
+      list.map(function (t) {
+        var on = selected.indexOf(t.id) > -1;
+        return '<button class="pchip' + (on ? " is-on" : "") + '" data-pick="' + t.id + '">' +
+          svgTick + esc(t.label) +
+          (t.scope === "mine" ? '<span class="pchip__badge">yours</span>' : "") + "</button>";
+      }).join("") + "</div></div>";
+  }
+
+  function renderFoot() {
+    $("selRow").innerHTML = selected.map(function (id) {
+      return '<span class="selchip">' + esc(tag(id).label) + "</span>";
+    }).join("");
+    var btn = $("commit");
+    btn.disabled = selected.length === 0;
+    btn.textContent = selected.length === 0 ? "Select tags to add"
+      : "Add " + selected.length + (selected.length === 1 ? " tag" : " tags");
+  }
+
+  function openSheet(el) {
+    hideToast();          /* a sheet and the toast both live at the bottom edge */
+    $("scrim").classList.add("is-open");
+    el.classList.add("is-open");
+  }
+  function closeSheets() {
+    $("scrim").classList.remove("is-open");
+    $("addSheet").classList.remove("is-open");
+    $("tagSheet").classList.remove("is-open");
+    activeTagId = null;
+  }
+  function openAdd() {
+    selected = [];
+    $("search").value = "";
+    renderPool(); renderFoot();
+    openSheet($("addSheet"));
+  }
+
+  /* ---------- mutations ---------- */
+  function applyTags(ids) {
+    var now = Date.now();
+    ids.forEach(function (id) {
+      if (isApplied(id)) return;
+      state.applied.unshift({ id: id, priority: null });
+      var t = tag(id); t.uses += 1; t.last = now;
+    });
+    tagsAdded += ids.length;
+    lastAction = { type: "add", ids: ids.slice() };
+    renderAll(ids);
+    toast(ids.length === 1
+      ? tag(ids[0]).label + " added to Shera"
+      : ids.length + " tags added to Shera");
+  }
+
+  function removeTag(id, silent) {
+    var i = appliedIds().indexOf(id);
+    if (i < 0) return;
+    var was = state.applied[i];
+    state.applied.splice(i, 1);
+    lastAction = { type: "remove", entry: was, index: i };
+    renderAll();
+    if (!silent) toast(tag(id).label + " removed");
+  }
+
+  function undo() {
+    if (!lastAction) return;
+    if (lastAction.type === "add") {
+      lastAction.ids.forEach(function (id) {
+        var i = appliedIds().indexOf(id);
+        if (i > -1) state.applied.splice(i, 1);
+        var t = tag(id); t.uses = Math.max(0, t.uses - 1);
+      });
+      tagsAdded = Math.max(0, tagsAdded - lastAction.ids.length);
+    } else if (lastAction.type === "remove") {
+      state.applied.splice(lastAction.index, 0, lastAction.entry);
+    }
+    lastAction = null;
+    hideToast();
+    renderAll();
+  }
+
+  function toast(text) {
+    $("toastText").textContent = text;
+    $("toast").classList.add("is-open");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 5000);
+  }
+  function hideToast() { $("toast").classList.remove("is-open"); }
+
+  /* ---------- priority sheet ---------- */
+  var PRIOS = [{ v: null, l: "None" }, { v: "low", l: "Low" }, { v: "moderate", l: "Moderate" }, { v: "high", l: "High" }];
+
+  function openTagSheet(id) {
+    activeTagId = id;
+    var entry = state.applied[appliedIds().indexOf(id)];
+    $("tagSheetTitle").textContent = tag(id).label;
+    $("prioSeg").innerHTML = PRIOS.map(function (p) {
+      var on = entry.priority === p.v;
+      return '<button data-prio="' + (p.v || "") + '" class="' + (on ? "is-on" : "") + '">' +
+        (p.v ? '<span class="dot dot--' + p.v + '"></span>' : "") + p.l + "</button>";
+    }).join("");
+    openSheet($("tagSheet"));
+  }
+
+  /* ---------- events ---------- */
+  var screen = $("screen");
+
+  screen.addEventListener("click", function (e) {
+    if (e.target.closest("button, input, .tab")) { taps += 1; renderLedger(); }
+
+    var el;
+    if ((el = e.target.closest("[data-quick]"))) { applyTags([el.getAttribute("data-quick")]); return; }
+    if (e.target.closest("[data-more]")) { openAdd(); return; }
+    if ((el = e.target.closest("[data-remove]"))) { removeTag(el.getAttribute("data-remove")); return; }
+    if ((el = e.target.closest("[data-open-tag]"))) { openTagSheet(el.getAttribute("data-open-tag")); return; }
+    if (e.target.closest("[data-close]")) { closeSheets(); return; }
+
+    if ((el = e.target.closest("[data-pick]"))) {
+      var id = el.getAttribute("data-pick"), i = selected.indexOf(id);
+      if (i > -1) selected.splice(i, 1); else selected.push(id);
+      renderPool(); renderFoot(); return;
+    }
+    if (e.target.closest("[data-create]")) {
+      var label = $("search").value.trim(), nid = slug(label);
+      if (!state.vocab[nid]) state.vocab[nid] = { id: nid, label: label, scope: "mine", uses: 0, last: 0 };
+      if (selected.indexOf(nid) === -1) selected.push(nid);
+      $("search").value = "";
+      renderPool(); renderFoot(); save(); return;
+    }
+    if ((el = e.target.closest("[data-prio]"))) {
+      var v = el.getAttribute("data-prio") || null;
+      var entry = state.applied[appliedIds().indexOf(activeTagId)];
+      if (entry) entry.priority = v;
+      var keep = activeTagId;
+      renderAll(); openTagSheet(keep); return;
+    }
+  });
+
+  $("commit").addEventListener("click", function () {
+    if (!selected.length) return;
+    var ids = selected.slice();
+    closeSheets();
+    applyTags(ids);
+  });
+
+  $("removeBtn").addEventListener("click", function () {
+    var id = activeTagId;
+    closeSheets();
+    removeTag(id);
+  });
+
+  $("scrim").addEventListener("click", closeSheets);
+  $("undoBtn").addEventListener("click", undo);
+  $("search").addEventListener("input", function () { renderPool(); });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeSheets();
+  });
+
+  $("resetBtn").addEventListener("click", function () {
+    state = freshState();
+    taps = 0; tagsAdded = 0; lastAction = null; selected = [];
+    closeSheets(); hideToast(); renderAll();
+  });
+
+  state = load();
+  renderAll();
+})();
+</script>
