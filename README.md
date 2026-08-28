@@ -1,4 +1,4 @@
-# Antz Quick Tagging — prototype
+# Tag Module — prototype
 
 A rebuild of the Antz global tagging flow, aimed at a keeper standing at an
 enclosure with one hand free.
