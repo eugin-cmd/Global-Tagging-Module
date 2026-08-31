@@ -128,18 +128,92 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
 .latin{margin:1px 0 7px;font-style:italic;font-size:12.5px;opacity:.84;}
 .facts{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0;font-size:12px;font-weight:500;opacity:.95;}
 .facts span b{font-weight:600;opacity:.72;font-weight:500;}
-.headtags{position:relative;display:flex;flex-wrap:wrap;gap:5px;padding:0 16px 14px;}
+.headtags{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:0 16px 14px;}
 .headtag{
   background:rgba(255,255,255,.92);color:#2A3A31;border-radius:999px;
   padding:3px 9px;font-size:11px;font-weight:600;letter-spacing:.005em;
 }
 .headtag--more{background:rgba(10,16,12,.42);color:#fff;backdrop-filter:blur(4px);}
+.addtag{
+  flex:none;width:21px;height:21px;padding:0;border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--accent);color:#fff;margin-left:1px;
+  transition:transform .14s cubic-bezier(.2,.9,.3,1.2);
+}
+.addtag svg{display:block;width:12px;height:12px;}
+.addtag:active{transform:scale(.9);}
 
 /* ---------- body ---------- */
 .sheetless{background:var(--app-surface);border-radius:18px 18px 0 0;margin-top:-14px;position:relative;padding-bottom:28px;min-height:340px;}
 .tabs{display:flex;gap:2px;padding:4px 8px 0;border-bottom:1px solid var(--app-line);}
 .tab{flex:1;padding:13px 4px 11px;font-size:13.5px;font-weight:600;color:var(--app-ink-3);border-bottom:2px solid transparent;margin-bottom:-1px;}
 .tab.is-active{color:var(--app-green);border-bottom-color:var(--app-green);}
+
+/* public / private sub-tabs */
+.subtabs{display:flex;gap:6px;padding:12px 16px 2px;}
+.subtab{
+  flex:1;padding:8px 6px;border-radius:9px;background:var(--app-chip);color:var(--app-ink-2);
+  font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.subtab.is-active{background:var(--app-green);color:#fff;}
+.subtab__n{
+  font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;opacity:.66;
+  font-variant-numeric:tabular-nums;
+}
+.subhead{margin-top:16px;}
+.owner{
+  font-family:"JetBrains Mono",monospace;font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--app-ink-3);border-left:1px solid var(--app-line);padding-left:6px;margin-right:2px;
+}
+.achip__lock{padding:8px 11px 8px 6px;color:var(--app-ink-3);display:grid;place-items:center;opacity:.5;}
+.achip__lock svg{width:11px;height:11px;}
+
+/* contextual floating add button */
+.fab{
+  position:absolute;right:14px;bottom:16px;z-index:4;padding:0 16px 0 13px;height:46px;
+  display:inline-flex;align-items:center;gap:8px;border-radius:999px;
+  background:var(--app-green);color:#fff;font-size:14px;font-weight:700;letter-spacing:-.005em;
+  box-shadow:0 6px 18px rgba(14,24,18,.28);
+  transition:transform .14s cubic-bezier(.2,.9,.3,1.2),background .16s ease;
+}
+.fab svg{width:17px;height:17px;flex:none;}
+.fab:active{transform:scale(.95);}
+
+/* permission notice */
+.notice{
+  margin-top:12px;border:1px solid #E4CBA6;background:#FDF6EA;border-radius:13px;padding:13px 14px;
+}
+.notice__t{margin:0;font-size:13.5px;font-weight:700;color:#7A5312;display:flex;align-items:center;gap:7px;}
+.notice__t svg{width:14px;height:14px;flex:none;}
+.notice__d{margin:5px 0 0;font-size:12.5px;line-height:1.5;color:#8A6526;}
+.notice__row{display:flex;gap:8px;margin-top:11px;}
+.notice__go{background:#7A5312;color:#fff;border-radius:9px;padding:9px 13px;font-size:12.5px;font-weight:700;}
+.notice__x{color:#8A6526;border:1px solid #E4CBA6;border-radius:9px;padding:9px 12px;font-size:12.5px;font-weight:600;}
+.notice--ok{border-color:#BFE0CD;background:#F1F9F4;}
+.notice--ok .notice__t{color:var(--app-green-ink);}
+.notice--ok .notice__d{color:#3C6B53;}
+
+/* inline create-public button in the search field */
+.search__add{
+  flex:none;width:26px;height:26px;padding:0;border-radius:50%;display:grid;place-items:center;
+  background:var(--app-green);color:#fff;margin-right:-4px;
+}
+.search__add svg{display:block;width:13px;height:13px;}
+.search__add:active{transform:scale(.9);}
+.search__add[hidden]{display:none;}
+
+/* who a new tag belongs to */
+.entpick{display:flex;align-items:center;gap:7px;margin:0 16px 8px;flex:none;flex-wrap:wrap;}
+.entpick__l{
+  font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--app-ink-3);
+}
+.entpick button{
+  padding:6px 10px;border-radius:8px;background:var(--app-chip);color:var(--app-ink-2);
+  font-size:11.5px;font-weight:600;
+}
+.entpick button.is-on{background:var(--app-green-soft);color:var(--app-green-ink);box-shadow:inset 0 0 0 1px #C6E2D3;}
+.entpick[hidden]{display:none;}
 
 .block{padding:18px 16px 4px;}
 .eyebrow{
@@ -281,6 +355,66 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
   font-weight:700;color:#7FE3B4;padding:6px 9px;border-radius:8px;background:rgba(127,227,180,.12);
 }
 
+/* ---------- Create New Tag screen (Figma 1978-26372) ---------- */
+.createscreen{
+  position:absolute;inset:0;z-index:7;background:var(--app-bg);
+  display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform .3s cubic-bezier(.22,.8,.3,1);
+}
+.createscreen.is-open{transform:translateX(0);}
+.cs__head{
+  flex:none;display:flex;align-items:center;gap:4px;padding:13px 10px;
+  background:var(--app-surface);border-bottom:1px solid var(--app-line);
+}
+.cs__back{width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--app-ink);}
+.cs__back svg{display:block;width:20px;height:20px;}
+.cs__back:active{background:var(--app-line-2);}
+.cs__title{margin:0;font-size:17.5px;font-weight:700;letter-spacing:-.015em;}
+.cs__body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain;}
+.card{background:var(--app-surface);border:1px solid var(--app-line);border-radius:14px;padding:14px;}
+.card__h{display:flex;align-items:center;gap:10px;margin:0 0 11px;font-size:14px;font-weight:700;color:var(--app-ink);}
+.card__h > svg{width:18px;height:18px;flex:none;color:var(--app-ink-3);}
+.req{color:var(--app-rose);}
+.opt{font-weight:500;color:var(--app-ink-3);}
+.card__add{
+  margin-left:auto;width:24px;height:24px;padding:0;border-radius:50%;
+  display:grid;place-items:center;background:var(--app-green-soft);color:var(--app-green);
+}
+.card__add svg{display:block;width:14px;height:14px;}
+.card__add:active{transform:scale(.9);}
+.card__hint{margin:-5px 0 11px;font-size:12px;line-height:1.45;color:var(--app-ink-3);}
+.fld{
+  width:100%;background:var(--app-bg);border:1px solid var(--app-line);border-radius:10px;
+  padding:13px 12px;font:inherit;font-size:14.5px;color:var(--app-ink);outline:none;
+}
+.fld::placeholder{color:var(--app-ink-3);}
+.fld:focus{border-color:var(--app-green);background:var(--app-surface);}
+select.fld{
+  appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7A72' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat:no-repeat;background-position:right 11px center;background-size:18px 18px;
+}
+select.fld:invalid{color:var(--app-ink-3);}
+.ta{position:relative;}
+textarea.fld{resize:none;height:98px;padding-right:40px;}
+.mic{
+  position:absolute;right:10px;top:11px;width:26px;height:26px;padding:0;border-radius:50%;
+  display:grid;place-items:center;color:var(--app-ink-3);
+}
+.mic svg{display:block;width:16px;height:16px;}
+.rolechips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;}
+.rchip{
+  padding:8px 12px;border-radius:999px;background:var(--app-chip);color:var(--app-chip-ink);
+  font-size:12.5px;font-weight:600;
+}
+.rchip.is-on{background:var(--app-green);color:#fff;}
+.cs__foot{
+  flex:none;padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+  background:var(--app-surface);border-top:1px solid var(--app-line);
+}
+.cs__err{margin:0 0 9px;font-size:12.5px;font-weight:600;color:var(--app-rose);}
+.cs__err:empty{display:none;}
+
 /* ---------- rail ---------- */
 .rail{display:flex;flex-direction:column;gap:22px;}
 .ledger{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px;}
@@ -310,6 +444,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
   font-weight:500;color:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;white-space:nowrap;
 }
 .reset:hover{border-color:var(--ink-3);color:var(--ink);}
+
+/* role switch */
+.rolebox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px 16px;}
+.roleseg{display:flex;gap:6px;margin:0 0 11px;}
+.roleseg button{
+  flex:1;padding:10px 6px;border-radius:10px;background:var(--line-soft);color:var(--ink-2);
+  font-size:13px;font-weight:600;
+}
+.roleseg button.is-on{background:var(--accent);color:#fff;}
 
 .notes h3{
   font-family:"Bricolage Grotesque","Hanken Grotesk",sans-serif;
@@ -379,25 +522,41 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
               <div class="quickrow" id="quickRow"></div>
             </section>
 
-            <section class="block">
-              <h3 class="eyebrow">On Shera <span class="eyebrow__note" id="appliedCount"></span></h3>
-              <div class="applied" id="appliedList"></div>
+            <div class="subtabs" id="subTabs">
+              <button class="subtab is-active" data-subtab="public">Public Tags <span class="subtab__n" id="nPublic"></span></button>
+              <button class="subtab" data-subtab="private">Private Tags <span class="subtab__n" id="nPrivate"></span></button>
+            </div>
+
+            <section class="block" id="panelPublic">
+              <h3 class="eyebrow">On Shera <span class="eyebrow__note" id="pubNote"></span></h3>
+              <div class="applied" id="pubList"></div>
+            </section>
+
+            <section class="block" id="panelPrivate" hidden>
+              <h3 class="eyebrow">My private tags <span class="eyebrow__note" id="mineNote"></span></h3>
+              <div class="applied" id="mineList"></div>
+              <h3 class="eyebrow subhead">Tags by others <span class="eyebrow__note" id="theirsNote"></span></h3>
+              <div class="applied" id="theirsList"></div>
             </section>
           </div>
         </div>
+
+        <button class="fab" id="fab"></button>
 
         <div class="scrim" id="scrim"></div>
 
         <div class="sheet" id="addSheet" role="dialog" aria-label="Add tags to Shera" aria-modal="true">
           <div class="sheet__grip"></div>
           <div class="sheet__head">
-            <h2>Add tags to Shera</h2>
+            <h2 id="addSheetTitle">Add tags to Shera</h2>
             <button class="sheet__close" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
           </div>
           <div class="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
             <input id="search" type="text" placeholder="Search tags" autocomplete="off" spellcheck="false">
+            <button class="search__add" id="searchAdd" aria-label="Create as a public tag" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
           </div>
+          <div class="entpick" id="entPick" hidden></div>
           <div class="sheet__body" id="pool"></div>
           <div class="sheet__foot">
             <div class="selrow" id="selRow"></div>
@@ -416,6 +575,50 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
             <div class="seg" id="prioSeg"></div>
             <p class="hintline">Priority is optional and only narrows filters &mdash; it never blocks adding a tag.</p>
             <button class="remove" id="removeBtn">Remove from Shera</button>
+          </div>
+        </div>
+
+        <div class="createscreen" id="createScreen" role="dialog" aria-label="Create New Tag" aria-modal="true">
+          <div class="cs__head">
+            <button class="cs__back" id="csBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+            <h2 class="cs__title">Create New Tag</h2>
+          </div>
+
+          <div class="cs__body">
+            <section class="card">
+              <p class="card__h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2A2 2 0 0 1 2.8 12V4.8A2 2 0 0 1 4.8 2.8H12a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor" stroke="none"/></svg>Tag Name<span class="req">*</span></p>
+              <input class="fld" id="csName" type="text" placeholder="Tag Name" autocomplete="off" spellcheck="false">
+            </section>
+
+            <section class="card">
+              <p class="card__h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 15 8.5H9Z"/><circle cx="6.8" cy="16.2" r="3.3"/><rect x="14" y="13" width="6.6" height="6.6" rx="1"/></svg>Tag Category<span class="req">*</span><button class="card__add" id="csNewCat" aria-label="Create a new category"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></p>
+              <select class="fld" id="csCat" required></select>
+              <input class="fld" id="csCatNew" type="text" placeholder="Name the new category" style="margin-top:9px" hidden>
+            </section>
+
+            <section class="card">
+              <p class="card__h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2.8 8 4.4v9.6l-8 4.4-8-4.4V7.2Z"/><path d="m4 7.2 8 4.4 8-4.4M12 11.6V21"/></svg>Entity Type<span class="req">*</span></p>
+              <select class="fld" id="csEntity" required></select>
+            </section>
+
+            <section class="card">
+              <p class="card__h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.4"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5"/></svg>Tag Description</p>
+              <div class="ta">
+                <textarea class="fld" id="csDesc" placeholder="Add additional notes...."></textarea>
+                <button class="mic" id="csMic" aria-label="Dictate (not wired in this prototype)" title="Voice input is not wired in this prototype"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9.2" y="2.8" width="5.6" height="11" rx="2.8"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2"/></svg></button>
+              </div>
+            </section>
+
+            <section class="card">
+              <p class="card__h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="10" r="3.2"/><path d="M6.2 19a6.2 6.2 0 0 1 11.6 0"/></svg>Roles to Notify <span class="opt">(Optional)</span></p>
+              <p class="card__hint">When you assign the tag to an entity the user with this role will get notified of it</p>
+              <div class="rolechips" id="csRoles"></div>
+            </section>
+          </div>
+
+          <div class="cs__foot">
+            <p class="cs__err" id="csErr"></p>
+            <button class="cta" id="csCreate">Create Tag</button>
           </div>
         </div>
 
@@ -439,6 +642,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
           <p class="ledger__note">Your usage is remembered, so the quick-add row re-ranks as you work.</p>
           <button class="reset" id="resetBtn">Reset</button>
         </div>
+      </div>
+
+      <div class="rolebox">
+        <p class="ledger__head">You are signed in as</p>
+        <div class="roleseg" id="roleSeg">
+          <button data-role="keeper">Keeper</button>
+          <button data-role="admin">Admin</button>
+        </div>
+        <p class="ledger__note">Public tags are admin-owned. Switch roles to see both sides of that rule &mdash; the block, and the inline create button in the search field.</p>
       </div>
 
       <div class="notes">
@@ -477,6 +689,27 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
     "Medication Due","Special Diet","Elderly","Nocturnal","Not Eating","Limping","Vaccination Due",
     "Quarantine","Pregnant","Weight Loss","Enrichment Due","Hand Reared","Under Observation","Dental Issue"];
   var MINE = ["Night Watch","Vet Follow-up","Photo Needed"];
+  /* PLACEHOLDERS - the real option lists are not in the Figma frame, which shows both
+     dropdowns collapsed. Replace with the actual Antz vocabularies. */
+  var CATEGORIES = ["Health","Behaviour","Diet & Feeding","Movement & Transfer","Administrative"];
+  var ENTITY_TYPES = ["Animal","Enclosure","Staff","Equipment","Feed Batch"];
+  var ROLES = ["Keeper","Veterinarian","Curator","Registrar","Admin"];
+  var CAT_OF = {
+    "Sick":"Health","Medication Due":"Health","Vaccination Due":"Health","Anaesthesia Due":"Health",
+    "Chronic Condition":"Health","Weight Loss":"Health","Dental Issue":"Health","Not Eating":"Health",
+    "Limping":"Health","Pregnant":"Health",
+    "Aggressive":"Behaviour","Abnormal Behaviour":"Behaviour","Nocturnal":"Behaviour",
+    "Under Observation":"Behaviour","Enrichment Due":"Behaviour",
+    "Special Diet":"Diet & Feeding","Hand Reared":"Diet & Feeding",
+    "In Transit":"Movement & Transfer","Quarantine":"Movement & Transfer",
+    "Elderly":"Administrative"
+  };
+  /* other people's private tags they chose to make visible */
+  var THEIRS = [
+    { label: "Tail Injury", owner: "Priya R." },
+    { label: "Feeds Late", owner: "Arjun M." },
+    { label: "Needs Photo ID", owner: "Meera S." }
+  ];
 
   var SEED_USE = { "Sick":14, "Limping":11, "Not Eating":9, "Medication Due":6, "Under Observation":5,
     "Night Watch":4, "Aggressive":3, "In Transit":3, "Vaccination Due":2, "Special Diet":2 };
@@ -484,27 +717,39 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
     "Night Watch":4, "Aggressive":12, "In Transit":15, "Vaccination Due":20, "Special Diet":22 };
 
   var START_APPLIED = ["Aggressive","Anaesthesia Due","In Transit","Abnormal Behaviour","Special Diet",
-    "Elderly","Nocturnal","Under Observation","Chronic Condition","Dental Issue","Hand Reared","Quarantine"];
+    "Elderly","Nocturnal","Under Observation","Chronic Condition","Dental Issue","Hand Reared","Quarantine",
+    "Night Watch","Vet Follow-up","Tail Injury","Feeds Late"];
 
   var DAY = 86400000;
-  var KEY = "antz-tagging-v1";
+  var KEY = "antz-tagging-v2";
   var OLD_COST = 4;               // taps per tag in the current Antz build
   var state, taps = 0, tagsAdded = 0, lastAction = null, toastTimer = null, activeTagId = null;
+  var subtab = "public";        /* which half of the viewing list is showing */
+  var sheetMode = "all";        /* all | public | private - what the add sheet is scoped to */
+  var newShared = false;        /* keeper: make the next private tag visible to others */
+  var csRolesPicked = [];       /* Roles to Notify on the create screen */
 
   function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
 
   function freshState() {
     var now = Date.now(), vocab = {};
-    function add(label, scope) {
+    function add(label, scope, extra) {
       var id = slug(label);
-      vocab[id] = { id: id, label: label, scope: scope,
+      var t = { id: id, label: label, scope: scope,
         uses: SEED_USE[label] || 0,
-        last: SEED_DAYS[label] != null ? now - SEED_DAYS[label] * DAY : 0 };
+        last: SEED_DAYS[label] != null ? now - SEED_DAYS[label] * DAY : 0,
+        owner: null, shared: false,
+        category: CAT_OF[label] || null, entityType: "Animal", roles: [], desc: "" };
+      if (extra) { for (var k in extra) { if (extra.hasOwnProperty.call(extra, k)) t[k] = extra[k]; } }
+      vocab[id] = t;
     }
     ORG.forEach(function (l) { add(l, "org"); });
-    MINE.forEach(function (l) { add(l, "mine"); });
+    MINE.forEach(function (l) { add(l, "mine", { owner: "You" }); });
+    THEIRS.forEach(function (t) { add(t.label, "theirs", { owner: t.owner, shared: true }); });
     return {
       vocab: vocab,
+      categories: CATEGORIES.slice(),
+      me: { name: "You", isAdmin: false },
       applied: START_APPLIED.map(function (l) { return { id: slug(l), priority: null }; })
     };
   }
@@ -514,7 +759,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
       var raw = localStorage.getItem(KEY);
       if (raw) {
         var p = JSON.parse(raw);
-        if (p && p.vocab && p.applied) return p;
+        if (p && p.vocab && p.applied) {
+          if (!p.me) p.me = { name: "You", isAdmin: false };
+          if (!p.categories) p.categories = CATEGORIES.slice();
+          return p;
+        }
       }
     } catch (e) { /* private mode, blocked storage — fall through */ }
     return freshState();
@@ -535,21 +784,49 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
     return Object.keys(state.vocab).map(function (k) { return state.vocab[k]; });
   }
 
+  /* ---------- who may do what ----------
+     Public tags are the organisation's vocabulary: only an admin may mint one, and
+     they may scope it to every entity or to this one. A private tag is anyone's to
+     make. Sharing a private tag hands other people the right to see it; removing it
+     from the animal still needs admin rights, so a shared tag is not a free-for-all. */
+  function isAdmin() { return !!(state.me && state.me.isAdmin); }
+  function canCreatePublic() { return isAdmin(); }
+  function canRemove(t) {
+    if (t.scope === "theirs") return isAdmin();
+    return true;
+  }
+  /* this page is an animal, so only tags typed for animals belong here */
+  function inEntity(t) { return t.scope !== "org" || !t.entityType || t.entityType === "Animal"; }
+  function visible(t) {
+    if (t.scope === "theirs") return !!t.shared;
+    return inEntity(t);
+  }
+  function appliedOf(scope) {
+    return state.applied.filter(function (a) {
+      var t = tag(a.id);
+      return t && t.scope === scope;
+    });
+  }
+
   var $ = function (id) { return document.getElementById(id); };
   var svgPlus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
   var svgX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   var svgTick = '<svg class="pchip__tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  var svgLock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
 
   /* ---------- rendering ---------- */
   function renderHead() {
     var el = $("headTags"), ids = appliedIds(), shown = ids.slice(0, 4), rest = ids.length - shown.length;
     el.innerHTML = shown.map(function (id) {
       return '<span class="headtag">' + esc(tag(id).label) + "</span>";
-    }).join("") + (rest > 0 ? '<span class="headtag headtag--more">+' + rest + "</span>" : "");
+    }).join("") + (rest > 0 ? '<span class="headtag headtag--more">+' + rest + "</span>" : "") +
+      '<button class="addtag" data-more aria-label="Add a tag to Shera">' + svgPlus + "</button>";
   }
 
   function renderQuick(newIds) {
-    var avail = allTags().filter(function (t) { return !isApplied(t.id); });
+    var avail = allTags().filter(function (t) {
+      return !isApplied(t.id) && t.scope !== "theirs" && visible(t);
+    });
     var used = avail.filter(function (t) { return t.uses > 0; });
     used.sort(function (a, b) { return score(b) - score(a); });
     var top = used.slice(0, 3);
@@ -567,18 +844,50 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
     }).join("") + '<button class="qchip qchip--more" data-more>More&hellip;</button>';
   }
 
+  function achip(a, newIds) {
+    var t = tag(a.id), isNew = newIds && newIds.indexOf(a.id) > -1;
+    var dot = a.priority ? '<span class="dot dot--' + a.priority + '"></span>' : "";
+    var by = t.scope === "theirs" ? '<span class="owner">' + esc(t.owner) + "</span>" : "";
+    var tail = canRemove(t)
+      ? '<button class="achip__x" data-remove="' + a.id + '" aria-label="Remove ' + esc(t.label) + '">' + svgX + "</button>"
+      : '<span class="achip__lock" title="Only an admin can remove another user\u2019s tag">' + svgLock + "</span>";
+    return '<span class="achip' + (isNew ? " is-new" : "") + '">' +
+      '<button class="achip__label" data-open-tag="' + a.id + '">' + dot + esc(t.label) + "</button>" +
+      by + tail + "</span>";
+  }
+
+  function fillList(elId, noteId, list, newIds, emptyText) {
+    $(noteId).textContent = list.length + (list.length === 1 ? " tag" : " tags");
+    $(elId).innerHTML = list.length
+      ? list.map(function (a) { return achip(a, newIds); }).join("")
+      : '<p class="empty">' + emptyText + "</p>";
+  }
+
   function renderApplied(newIds) {
-    var el = $("appliedList"), list = state.applied;
-    $("appliedCount").textContent = list.length + (list.length === 1 ? " tag" : " tags");
-    if (!list.length) { el.innerHTML = '<p class="empty">No tags on Shera yet.</p>'; return; }
-    el.innerHTML = list.map(function (a) {
-      var t = tag(a.id), isNew = newIds && newIds.indexOf(a.id) > -1;
-      var dot = a.priority ? '<span class="dot dot--' + a.priority + '"></span>' : "";
-      return '<span class="achip' + (isNew ? " is-new" : "") + '">' +
-        '<button class="achip__label" data-open-tag="' + a.id + '">' + dot + esc(t.label) + "</button>" +
-        '<button class="achip__x" data-remove="' + a.id + '" aria-label="Remove ' + esc(t.label) + '">' + svgX + "</button>" +
-        "</span>";
-    }).join("");
+    var pub = appliedOf("org"), mine = appliedOf("mine"), theirs = appliedOf("theirs");
+    fillList("pubList", "pubNote", pub, newIds, "No public tags on Shera yet.");
+    fillList("mineList", "mineNote", mine, newIds, "You have not added a private tag to Shera.");
+    fillList("theirsList", "theirsNote", theirs, newIds, "Nobody has shared a private tag on Shera.");
+    $("nPublic").textContent = pub.length;
+    $("nPrivate").textContent = mine.length + theirs.length;
+  }
+
+  /* ---------- sub-tabs and the contextual add button ---------- */
+  function renderSub() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-subtab]"), function (b) {
+      b.classList.toggle("is-active", b.getAttribute("data-subtab") === subtab);
+    });
+    $("panelPublic").hidden = subtab !== "public";
+    $("panelPrivate").hidden = subtab !== "private";
+    renderFab();
+  }
+
+  function renderFab() {
+    var f = $("fab");
+    f.innerHTML = svgPlus +
+      "<span>" + (subtab === "public" ? "Add public tag" : "Add private tag") + "</span>";
+    f.setAttribute("aria-label",
+      subtab === "public" ? "Add a public tag to Shera" : "Add a private tag to Shera");
   }
 
   function renderLedger() {
@@ -590,15 +899,41 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
   }
 
   function renderAll(newIds) {
-    renderHead(); renderQuick(newIds); renderApplied(newIds); renderLedger(); save();
+    renderHead(); renderQuick(newIds); renderApplied(newIds); renderSub(); renderRole();
+    renderLedger(); save();
+  }
+
+  function renderRole() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-role]"), function (b) {
+      b.classList.toggle("is-on", (b.getAttribute("data-role") === "admin") === isAdmin());
+    });
   }
 
   /* ---------- the add sheet ---------- */
   var selected = [];
 
+  function exactExists(label) {
+    var lower = label.toLowerCase();
+    return allTags().some(function (t) {
+      if (t.label.toLowerCase() !== lower) return false;
+      if (sheetMode === "public") return t.scope === "org";
+      if (sheetMode === "private") return t.scope === "mine" || (t.scope === "theirs" && t.shared);
+      return visible(t);
+    });
+  }
+
+  function poolSource() {
+    return allTags().filter(function (t) {
+      if (isApplied(t.id) || !visible(t)) return false;
+      if (sheetMode === "public") return t.scope === "org";
+      if (sheetMode === "private") return t.scope === "mine" || t.scope === "theirs";
+      return true;
+    });
+  }
+
   function renderPool() {
     var q = $("search").value.trim(), lower = q.toLowerCase();
-    var avail = allTags().filter(function (t) { return !isApplied(t.id); });
+    var avail = poolSource();
     var html = "";
 
     if (q) {
@@ -606,11 +941,35 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
       hits.sort(function (a, b) { return score(b) - score(a); });
       html += group("Matches", hits);
       if (!hits.length) html += '<p class="noresult">No tag matches &ldquo;' + esc(q) + '&rdquo;.</p>';
-      var exact = allTags().some(function (t) { return t.label.toLowerCase() === lower; });
+
+      var exact = exactExists(q);
       if (!exact) {
-        html += '<button class="create" data-create>' + svgPlus +
-          '<span>Create <b>&ldquo;' + esc(q) + '&rdquo;</b> as your private tag' +
-          "<small>Only admins can extend the shared list &mdash; this one is yours</small></span></button>";
+        if (sheetMode === "public") {
+          html += canCreatePublic()
+            ? '<div class="notice notice--ok"><p class="notice__t">You can create this public tag</p>' +
+              '<p class="notice__d">Tap <b>+</b> in the search field to open the Create New Tag form, with the name filled in.</p></div>'
+            : '<div class="notice">' +
+                '<p class="notice__t">' + svgLock +
+                "Public Tags cannot be created from here, as you don\u2019t have permission</p>" +
+                '<div class="notice__row"><button class="notice__go" data-createpriv>' +
+                'Save &ldquo;' + esc(q) + '&rdquo; as my tag</button></div>' +
+              "</div>";
+        } else {
+          html += '<button class="create" data-create>' + svgPlus +
+            '<span>Create <b>&ldquo;' + esc(q) + '&rdquo;</b> as your private tag' +
+            "<small>" + (newShared ? "Visible to everyone with access to Shera"
+                                   : "Only you will see it") + "</small></span></button>";
+        }
+      }
+    } else if (sheetMode === "private") {
+      var mine = avail.filter(function (t) { return t.scope === "mine"; });
+      var theirs = avail.filter(function (t) { return t.scope === "theirs"; });
+      mine.sort(function (a, b) { return score(b) - score(a); });
+      theirs.sort(function (a, b) { return a.label.localeCompare(b.label); });
+      html += group("My private tags", mine);
+      html += group("Shared by others", theirs);
+      if (!mine.length && !theirs.length) {
+        html += '<p class="noresult">Every private tag you can see is already on Shera. Type a name to create a new one.</p>';
       }
     } else {
       var recent = avail.filter(function (t) { return t.last > 0; });
@@ -619,9 +978,38 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
       var rest = avail.filter(function (t) { return recent.indexOf(t) === -1; });
       rest.sort(function (a, b) { return a.label.localeCompare(b.label); });
       if (recent.length) html += group("Recent", recent);
-      html += group("All tags", rest);
+      html += group(sheetMode === "public" ? "Public tags" : "All tags", rest);
     }
     $("pool").innerHTML = html;
+    syncChrome();
+  }
+
+  /* sheet title, the inline + in the search field, and the ownership picker */
+  function syncChrome() {
+    var q = $("search").value.trim();
+    var exact = q && exactExists(q);
+
+    $("addSheetTitle").textContent =
+      sheetMode === "public" ? "Add public tags to Shera"
+      : sheetMode === "private" ? "Add private tags to Shera"
+      : "Add tags to Shera";
+    $("search").placeholder =
+      sheetMode === "public" ? "Search public tags"
+      : sheetMode === "private" ? "Search your tags and shared ones"
+      : "Search tags";
+
+    $("searchAdd").hidden = !(sheetMode === "public" && canCreatePublic() && q && !exact);
+
+    var pick = $("entPick");
+    if (sheetMode === "private") {
+      pick.hidden = false;
+      pick.innerHTML = '<span class="entpick__l">New private tag is</span>' +
+        '<button data-shared="no"' + (newShared ? "" : ' class="is-on"') + ">Just for me</button>" +
+        '<button data-shared="yes"' + (newShared ? ' class="is-on"' : "") + ">Visible to others</button>";
+    } else {
+      pick.hidden = true;
+      pick.innerHTML = "";
+    }
   }
 
   function esc(s) {
@@ -637,7 +1025,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
         var on = selected.indexOf(t.id) > -1;
         return '<button class="pchip' + (on ? " is-on" : "") + '" data-pick="' + t.id + '">' +
           svgTick + esc(t.label) +
-          (t.scope === "mine" ? '<span class="pchip__badge">yours</span>' : "") + "</button>";
+          (t.scope === "mine" ? '<span class="pchip__badge">yours</span>'
+           : t.scope === "theirs" ? '<span class="pchip__badge">' + esc(t.owner) + "</span>"
+           : t.category ? '<span class="pchip__badge">' + esc(t.category) + "</span>" : "") + "</button>";
       }).join("") + "</div></div>";
   }
 
@@ -662,11 +1052,96 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
     $("tagSheet").classList.remove("is-open");
     activeTagId = null;
   }
-  function openAdd() {
+  function openAdd(mode) {
+    sheetMode = mode || "all";
     selected = [];
     $("search").value = "";
     renderPool(); renderFoot();
     openSheet($("addSheet"));
+  }
+
+  /* ---------- Create New Tag (a screen, not a sheet) ---------- */
+  function opts(list, placeholder) {
+    return '<option value="" disabled selected>' + placeholder + "</option>" +
+      list.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + "</option>"; }).join("");
+  }
+
+  function openCreate(prefill) {
+    csRolesPicked = [];
+    $("csName").value = prefill || "";
+    $("csDesc").value = "";
+    $("csErr").textContent = "";
+    $("csCat").innerHTML = opts(state.categories, "Choose Tag Category");
+    $("csCatNew").value = "";
+    $("csCatNew").hidden = true;
+    $("csEntity").innerHTML = opts(ENTITY_TYPES, "Choose Entity Type");
+    /* this page is an animal, so default the type rather than make them pick the obvious */
+    $("csEntity").value = "Animal";
+    renderRoleChips();
+    $("createScreen").classList.add("is-open");
+  }
+
+  function closeCreate() { $("createScreen").classList.remove("is-open"); }
+
+  function renderRoleChips() {
+    $("csRoles").innerHTML = ROLES.map(function (r) {
+      var on = csRolesPicked.indexOf(r) > -1;
+      return '<button class="rchip' + (on ? " is-on" : "") + '" data-rolechip="' + esc(r) + '">' +
+        esc(r) + "</button>";
+    }).join("");
+  }
+
+  function submitCreate() {
+    $("csErr").textContent = "";
+    var label = $("csName").value.trim();
+    var cat = $("csCatNew").hidden ? $("csCat").value : $("csCatNew").value.trim();
+    var ent = $("csEntity").value;
+
+    if (!label) { $("csErr").textContent = "Give the tag a name."; return; }
+    if (!cat)   { $("csErr").textContent = "Choose a tag category."; return; }
+    if (!ent)   { $("csErr").textContent = "Choose an entity type."; return; }
+
+    if (state.categories.indexOf(cat) === -1) state.categories.push(cat);
+
+    var nid = slug(label);
+    if (state.vocab[nid] && state.vocab[nid].scope !== "org") nid = nid + "--public";
+    if (state.vocab[nid]) { $("csErr").textContent = "A public tag called \u201c" + label + "\u201d already exists."; return; }
+
+    state.vocab[nid] = {
+      id: nid, label: label, scope: "org", uses: 0, last: 0,
+      owner: null, shared: false,
+      category: cat, entityType: ent, roles: csRolesPicked.slice(), desc: $("csDesc").value.trim()
+    };
+
+    closeCreate();
+    /* a tag typed for another entity type is created, but does not belong on this animal */
+    if (ent === "Animal") {
+      if (selected.indexOf(nid) === -1) selected.push(nid);
+      $("search").value = "";
+      renderPool(); renderFoot();
+    } else {
+      closeSheets();
+      toast(label + " created for " + ent);
+    }
+    save();
+  }
+
+  /* a private tag needs no form: a name is the whole of it */
+  function createFromSearch() {
+    var label = $("search").value.trim();
+    if (!label) return;
+    var nid = slug(label);
+    if (state.vocab[nid] && state.vocab[nid].scope !== "mine") nid = nid + "--mine";
+    if (!state.vocab[nid]) {
+      state.vocab[nid] = {
+        id: nid, label: label, scope: "mine", uses: 0, last: 0,
+        owner: "You", shared: newShared,
+        category: null, entityType: "Animal", roles: [], desc: ""
+      };
+    }
+    if (selected.indexOf(nid) === -1) selected.push(nid);
+    $("search").value = "";
+    renderPool(); renderFoot(); save();
   }
 
   /* ---------- mutations ---------- */
@@ -679,6 +1154,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
     });
     tagsAdded += ids.length;
     lastAction = { type: "add", ids: ids.slice() };
+    /* follow the tag: adding a private tag while Public is showing would otherwise
+       look like nothing happened */
+    var t0 = tag(ids[0]);
+    if (t0) subtab = t0.scope === "org" ? "public" : "private";
     renderAll(ids);
     toast(ids.length === 1
       ? tag(ids[0]).label + " added to Shera"
@@ -739,11 +1218,38 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
   var screen = $("screen");
 
   screen.addEventListener("click", function (e) {
-    if (e.target.closest("button, input, .tab")) { taps += 1; renderLedger(); }
+    if (e.target.closest("button, input, select, textarea, .tab")) { taps += 1; renderLedger(); }
 
     var el;
     if ((el = e.target.closest("[data-quick]"))) { applyTags([el.getAttribute("data-quick")]); return; }
-    if (e.target.closest("[data-more]")) { openAdd(); return; }
+    if (e.target.closest("[data-more]")) { openAdd("all"); return; }
+
+    if ((el = e.target.closest("[data-subtab]"))) {
+      subtab = el.getAttribute("data-subtab");
+      renderSub();
+      return;
+    }
+    if (e.target.closest("#fab")) {
+      openAdd(subtab === "public" ? "public" : "private");
+      return;
+    }
+    /* refused the public mint: carry the typed name over to the private route */
+    if (e.target.closest("[data-createpriv]")) {
+      var lbl = $("search").value.trim();
+      sheetMode = "private"; subtab = "private"; renderSub();
+      $("search").value = lbl;
+      createFromSearch("mine");
+      return;
+    }
+    if (e.target.closest("#searchAdd")) { openCreate($("search").value.trim()); return; }
+    if ((el = e.target.closest("[data-rolechip]"))) {
+      var r = el.getAttribute("data-rolechip"), ri = csRolesPicked.indexOf(r);
+      if (ri > -1) csRolesPicked.splice(ri, 1); else csRolesPicked.push(r);
+      renderRoleChips(); return;
+    }
+    if ((el = e.target.closest("[data-shared]"))) {
+      newShared = el.getAttribute("data-shared") === "yes"; renderPool(); return;
+    }
     if ((el = e.target.closest("[data-remove]"))) { removeTag(el.getAttribute("data-remove")); return; }
     if ((el = e.target.closest("[data-open-tag]"))) { openTagSheet(el.getAttribute("data-open-tag")); return; }
     if (e.target.closest("[data-close]")) { closeSheets(); return; }
@@ -755,7 +1261,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
     }
     if (e.target.closest("[data-create]")) {
       var label = $("search").value.trim(), nid = slug(label);
-      if (!state.vocab[nid]) state.vocab[nid] = { id: nid, label: label, scope: "mine", uses: 0, last: 0 };
+      if (state.vocab[nid] && state.vocab[nid].scope !== "mine") nid = nid + "--mine";
+      if (!state.vocab[nid]) state.vocab[nid] = {
+        id: nid, label: label, scope: "mine", uses: 0, last: 0,
+        owner: "You", shared: sheetMode === "private" ? newShared : false,
+        category: null, entityType: "Animal", roles: [], desc: ""
+      };
       if (selected.indexOf(nid) === -1) selected.push(nid);
       $("search").value = "";
       renderPool(); renderFoot(); save(); return;
@@ -782,18 +1293,37 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
     removeTag(id);
   });
 
+  $("csBack").addEventListener("click", closeCreate);
+  $("csCreate").addEventListener("click", submitCreate);
+  $("csNewCat").addEventListener("click", function () {
+    var f = $("csCatNew");
+    f.hidden = !f.hidden;
+    if (!f.hidden) f.focus(); else f.value = "";
+  });
+
   $("scrim").addEventListener("click", closeSheets);
   $("undoBtn").addEventListener("click", undo);
   $("search").addEventListener("input", function () { renderPool(); });
 
+  /* the role switch lives in the rail, outside the phone, so it costs no taps */
+  $("roleSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-role]");
+    if (!b) return;
+    state.me.isAdmin = b.getAttribute("data-role") === "admin";
+    if ($("addSheet").classList.contains("is-open")) renderPool();
+    renderAll();
+  });
+
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeSheets();
+    if (e.key !== "Escape") return;
+    if ($("createScreen").classList.contains("is-open")) closeCreate(); else closeSheets();
   });
 
   $("resetBtn").addEventListener("click", function () {
     state = freshState();
     taps = 0; tagsAdded = 0; lastAction = null; selected = [];
-    closeSheets(); hideToast(); renderAll();
+    subtab = "public"; sheetMode = "all"; newShared = false; csRolesPicked = [];
+    closeCreate(); closeSheets(); hideToast(); renderAll();
   });
 
   state = load();
