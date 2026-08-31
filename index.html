@@ -26,7 +26,12 @@
   --app-ink-3:#95A39A;
   --app-line:#E2E9E4;
   --app-line-2:#EEF2EF;
-  --app-green:#0F7A52;
+  --app-green:#37BD69;          /* MD3_Antz/Primary, was #0F7A52 */
+  --md-bg:#EFF5F2;              /* MD3_Antz/Background */
+  --md-surface-variant:#DAE7DF; /* MD3_Antz/SurfaceVariant */
+  --md-outline-variant:#C3CEC7; /* MD3_Antz/OutlineVariant */
+  --md-on-surface-variant:#44544A;
+  --md-on-secondary-container:#1F415B;
   --app-green-ink:#0B5C3E;
   --app-green-soft:#E4F1EA;
   --app-chip:#EFF3F0;
@@ -147,11 +152,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
 .tg{
   display:inline-flex;align-items:stretch;flex:none;max-width:100%;
   font-size:14px;line-height:normal;color:var(--tg-fill);
-  --tg-fill:#AFEFEB;--tg-bar:#00AFD6;
+  --tg-fill:#AFEFEB;--tg-bar:#00AFD6;--tg-accent:#00AFD6;
 }
-.tg--high{--tg-fill:#FFD3D3;--tg-bar:#F37B8D;}
-.tg--moderate{--tg-fill:#FFF09F;--tg-bar:#E4B819;}
-.tg--low{--tg-fill:#AFEFEB;--tg-bar:#00AFD6;}
+.tg--critical{--tg-fill:#FFD3D3;--tg-bar:#F37B8D;--tg-accent:#FA6140;}
+.tg--high{--tg-fill:#FFF09F;--tg-bar:#E4B819;--tg-accent:#E4B819;}
+.tg--normal{--tg-fill:#AFEFEB;--tg-bar:#00AFD6;--tg-accent:#00AFD6;}
 .tg__b{
   background:var(--tg-fill);color:#000;height:28px;
   display:inline-flex;align-items:center;padding:0 4px 0 8px;
@@ -272,13 +277,7 @@ button.tg:active{transform:scale(.96);}
 .qchip.is-new{animation:pop .34s cubic-bezier(.2,.9,.3,1.2);}
 @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
 
-/* priority swatches in the tag sheet use the chip fills */
-.dot{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16);}
-.dot--low{background:#AFEFEB;}
-.dot--moderate{background:#FFF09F;}
-.dot--high{background:#FFD3D3;}
 .empty{color:var(--app-ink-3);font-size:13px;padding:2px 0 8px;}
-.ownerline{margin:-2px 0 16px;font-size:12.5px;color:var(--app-ink-3);}
 
 /* ---------- scrim + sheets ---------- */
 .scrim{position:absolute;inset:0;background:rgba(14,24,18,.42);opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:5;}
@@ -349,20 +348,109 @@ button.tg:active{transform:scale(.96);}
 .cta:active{transform:scale(.99);}
 .cta[disabled]{background:var(--app-line);color:var(--app-ink-3);cursor:default;}
 
-/* priority sheet */
-.plabel{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--app-ink-3);margin:2px 0 9px;}
-.seg{display:flex;gap:6px;margin-bottom:20px;}
-.seg button{
-  flex:1;padding:11px 4px;border-radius:10px;background:var(--app-chip);color:var(--app-chip-ink);
-  font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;
+/* Tag Details sheet, per Figma 1965:20313.
+   Header and card border take the priority's accent; the frame shows the
+   Critical case, tinted with MD3_Antz/Tertiary #FA6140 at 24%. */
+.td{--td-accent:var(--tg-accent,#00AFD6);}
+.td__head{
+  flex:none;height:72px;padding:12px 16px;display:flex;align-items:center;
+  background:color-mix(in srgb, var(--td-accent) 24%, #fff);
 }
-.seg button.is-on{background:var(--app-green);color:#fff;}
-.seg button.is-on .dot{box-shadow:0 0 0 2px rgba(255,255,255,.5);}
-.remove{
-  width:100%;border:1px solid #E8CDD3;color:var(--app-rose);border-radius:12px;padding:13px;
-  font-size:14px;font-weight:600;background:#FDF6F7;
+.td__head h2{flex:1;margin:0;font-size:24px;font-weight:500;color:#000;letter-spacing:0;}
+.td__body{padding:12px 16px 16px;flex:1;overflow-y:auto;overscroll-behavior:contain;}
+.td__card{
+  background:#fff;border:.5px solid var(--td-accent);border-radius:8px;
+  padding:0 8px 12px;
 }
-.hintline{color:var(--app-ink-3);font-size:12px;margin:0 0 16px;line-height:1.45;}
+.td__rows{display:flex;flex-direction:column;gap:12px;padding:12px 0;}
+.td__r{display:flex;align-items:center;gap:4px;}
+.td__r > svg{width:24px;height:24px;flex:none;color:#839D8D;}
+.td__k{flex:none;width:104px;font-size:14px;font-weight:400;color:#839D8D;}
+.td__v{flex:1;text-align:right;font-size:14px;font-weight:600;color:#1F515B;}
+.td__chev{width:24px;height:24px;flex:none;color:#1F515B;}
+.td__link{
+  display:inline-flex;align-items:center;gap:4px;padding:0;
+  font-size:14px;font-weight:500;color:var(--app-green);letter-spacing:.1px;
+}
+.td__link svg{width:22px;height:22px;flex:none;}
+.td__desc{border-top:.5px solid var(--md-outline-variant);padding:12px 0 8px;}
+.td__desc .td__r{align-items:center;}
+.td__desc .td__k{width:auto;font-size:16px;}
+.td__desctext{margin:8px 0 0;padding:0 4px;font-size:16px;line-height:1.4;color:#1F515B;}
+.td__acts{
+  border-top:.5px solid var(--md-outline-variant);padding:12px 0 0;
+  display:flex;justify-content:flex-end;align-items:center;gap:8px;
+}
+.td__act{width:32px;height:32px;padding:0;display:grid;place-items:center;color:#1F515B;border-radius:8px;}
+.td__act svg{display:block;width:22px;height:22px;}
+.td__act--del{color:#E93353;}
+.td__act:active{background:var(--md-bg);}
+
+/* Edit Tag sheet, per Figma 1960:19584 / 1963:19900 */
+.et__head{
+  display:flex;align-items:center;gap:8px;height:68px;flex:none;
+  padding:26px 16px 12px;border-bottom:.5px solid var(--md-outline-variant);
+}
+.et__head h2{flex:1;margin:0;font-size:20px;font-weight:500;color:#000;letter-spacing:0;}
+.et__x{width:24px;height:24px;padding:0;flex:none;display:grid;place-items:center;color:#000;}
+.et__x svg{display:block;width:24px;height:24px;}
+.et__body{padding:16px;flex:1;overflow-y:auto;overscroll-behavior:contain;}
+.et__card{
+  background:var(--md-bg);border-radius:8px;padding:12px;
+  display:flex;flex-direction:column;gap:12px;align-items:flex-start;
+}
+.et__row{display:flex;align-items:center;gap:8px;width:100%;}
+.et__row svg{width:24px;height:24px;flex:none;color:var(--md-on-surface-variant);}
+.et__label{font-size:16px;font-weight:500;color:var(--md-on-surface-variant);}
+.et__prios{display:flex;gap:8px;width:100%;}
+.et__prio{
+  padding:8px 16px;border-radius:90px;background:var(--md-surface-variant);
+  color:var(--md-on-secondary-container);font-size:16px;font-weight:500;border:1px solid transparent;
+}
+.et__prio.is-on{border-color:#fff;}
+.et__prio.is-on[data-p="normal"]{background:#AFEFEB;}
+.et__prio.is-on[data-p="high"]{background:#FFF09F;}
+.et__prio.is-on[data-p="critical"]{background:#FFD3D3;}
+.et__sched{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:12px 0;}
+.et__sched .et__row{width:auto;}
+.et__sched .et__row svg{width:20px;height:20px;}
+.sw{flex:none;width:53px;height:32px;padding:0;border-radius:100px;background:var(--md-outline-variant);position:relative;transition:background .18s ease;}
+.sw::after{
+  content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:23px;background:#fff;
+  transition:transform .18s cubic-bezier(.2,.9,.3,1.2);
+}
+.sw.is-on{background:var(--app-green);}
+.sw.is-on::after{transform:translateX(21px);}
+.et__when{display:flex;flex-direction:column;gap:12px;width:100%;}
+.et__when[hidden]{display:none;}
+.et__radios{display:flex;gap:16px;flex-wrap:wrap;}
+.et__radio{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--md-on-surface-variant);padding:0;}
+.et__radio i{
+  width:18px;height:18px;border-radius:50%;flex:none;
+  box-shadow:inset 0 0 0 1.6px var(--md-outline-variant);position:relative;
+}
+.et__radio.is-on i{box-shadow:inset 0 0 0 1.6px var(--app-green);}
+.et__radio.is-on i::after{
+  content:"";position:absolute;inset:4px;border-radius:50%;background:var(--app-green);
+}
+.et__dates{display:flex;flex-direction:column;gap:8px;width:100%;}
+.et__date{
+  display:flex;align-items:center;gap:8px;width:100%;background:#fff;
+  border:1px solid var(--md-outline-variant);border-radius:8px;padding:0 12px;
+}
+.et__date input{flex:1;min-width:0;border:0;background:none;outline:none;padding:14px 0;font:inherit;font-size:15px;color:#000;}
+.et__date input::placeholder{color:#8A9A90;}
+.et__date > svg{width:20px;height:20px;flex:none;color:var(--md-on-surface-variant);}
+.et__datelbl{font-size:12px;font-weight:600;color:var(--md-on-surface-variant);margin-bottom:-4px;}
+.et__foot{
+  flex:none;display:flex;gap:16px;align-items:center;height:80px;padding:0 16px
+  calc(0px + env(safe-area-inset-bottom));background:#fff;
+}
+.et__btn{flex:1;height:40px;border-radius:8px;font-size:16px;font-weight:500;padding:6px 16px;}
+.et__btn--ghost{background:#fff;border:1px solid var(--app-green);color:var(--app-green);}
+.et__btn--fill{background:var(--app-green);color:#fff;}
+.et__btn:active{transform:scale(.99);}
+
 
 /* toast */
 .toast{
@@ -596,18 +684,66 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
           </div>
         </div>
 
-        <div class="sheet" id="tagSheet" role="dialog" aria-modal="true">
-          <div class="sheet__grip"></div>
-          <div class="sheet__head">
-            <h2 id="tagSheetTitle">Tag</h2>
-            <button class="sheet__close" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        <div class="sheet td" id="detailSheet" role="dialog" aria-modal="true" aria-label="Tag details">
+          <div class="td__head">
+            <h2 id="tdTitle">Tag</h2>
+            <button class="et__x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
           </div>
-          <div class="sheet__body">
-            <p class="ownerline" id="ownerLine"></p>
-            <p class="plabel">Priority</p>
-            <div class="seg" id="prioSeg"></div>
-            <p class="hintline">Priority is optional and only narrows filters &mdash; it never blocks adding a tag.</p>
-            <button class="remove" id="removeBtn">Remove from Shera</button>
+          <div class="td__body">
+            <div class="td__card">
+              <div class="td__rows" id="tdRows"></div>
+              <div class="td__desc">
+                <div class="td__r">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.4"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5"/></svg>
+                  <span class="td__k">Description:</span>
+                </div>
+                <p class="td__desctext" id="tdDesc"></p>
+              </div>
+              <div class="td__acts">
+                <button class="td__act" id="tdEdit" aria-label="Edit tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></button>
+                <button class="td__act td__act--del" id="tdDel" aria-label="Remove tag from Shera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M7.6 12h8.8"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet" id="tagSheet" role="dialog" aria-modal="true" aria-label="Edit Tag">
+          <div class="et__head">
+            <h2>Edit Tag</h2>
+            <button class="et__x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          </div>
+
+          <div class="et__body">
+            <div class="et__card">
+              <div id="etChip"></div>
+
+              <div class="et__row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11.5 12 5l7 6.5"/><path d="M5 17.5 12 11l7 6.5"/></svg>
+                <span class="et__label">Set Priority</span>
+              </div>
+              <div class="et__prios" id="etPrios"></div>
+
+              <div class="et__sched">
+                <div class="et__row">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.6" width="17.6" height="16.2" rx="2.4"/><path d="M8 3v3.4M16 3v3.4M3.2 9.6h17.6"/><path d="M12 13v3l2.2 1.3"/></svg>
+                  <span class="et__label">Schedule &amp; Duration</span>
+                </div>
+                <button class="sw" id="etSw" role="switch" aria-checked="false" aria-label="Schedule &amp; Duration"></button>
+              </div>
+
+              <div class="et__when" id="etWhen" hidden>
+                <div class="et__radios" id="etModes">
+                  <button class="et__radio is-on" data-mode="deadline"><i></i>Set Deadline</button>
+                  <button class="et__radio" data-mode="period"><i></i>Specific Time Period</button>
+                </div>
+                <div class="et__dates" id="etDates"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="et__foot">
+            <button class="et__btn et__btn--ghost" id="etCancel">Cancel</button>
+            <button class="et__btn et__btn--fill" id="etSave">Save</button>
           </div>
         </div>
 
@@ -750,18 +886,23 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
     "Night Watch":4, "Aggressive":12, "In Transit":15, "Vaccination Due":20, "Special Diet":22 };
 
   var SEED_PRIORITY = {
-    "Aggressive":"high","Anaesthesia Due":"high","In Transit":"high","Sick":"high",
-    "Abnormal Behaviour":"moderate","Chronic Condition":"moderate","Medication Due":"moderate",
-    "Special Diet":"moderate","Vet Follow-up":"moderate","Feeds Late":"moderate",
-    "Elderly":"low","Nocturnal":"low","Not Eating":"low","Night Watch":"low","Tail Injury":"high"
+    "Aggressive":"critical","Anaesthesia Due":"critical","In Transit":"critical","Sick":"critical",
+    "Tail Injury":"critical",
+    "Abnormal Behaviour":"high","Chronic Condition":"high","Medication Due":"high",
+    "Special Diet":"high","Vet Follow-up":"high","Feeds Late":"high",
+    "Elderly":"normal","Nocturnal":"normal","Not Eating":"normal","Night Watch":"normal"
   };
 
   var START_APPLIED = ["Aggressive","Anaesthesia Due","In Transit","Abnormal Behaviour","Special Diet",
     "Elderly","Nocturnal","Under Observation","Chronic Condition","Dental Issue","Hand Reared","Quarantine",
     "Night Watch","Vet Follow-up","Tail Injury","Feeds Late"];
 
+  /* PLACEHOLDER dates for "Added On" */
+  var SEED_DATES = ["14 June 2026","2 June 2026","28 May 2026","19 May 2026","6 May 2026"];
+  var ENTITY_AID = "AID12345678";     /* matches the AID in the banner */
+
   var DAY = 86400000;
-  var KEY = "antz-tagging-v2";
+  var KEY = "antz-tagging-v3";   /* v2 used the older priority naming */
   var OLD_COST = 4;               // taps per tag in the current Antz build
   var state, taps = 0, tagsAdded = 0, lastAction = null, toastTimer = null, activeTagId = null;
   var subtab = "public";        /* which half of the viewing list is showing */
@@ -790,8 +931,17 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
       vocab: vocab,
       categories: CATEGORIES.slice(),
       me: { name: "You", isAdmin: false },
-      applied: START_APPLIED.map(function (l) {
-        return { id: slug(l), priority: SEED_PRIORITY[l] || null };
+      applied: START_APPLIED.map(function (l, i) {
+        var t = vocab[slug(l)];
+        return {
+          id: slug(l),
+          priority: SEED_PRIORITY[l] || null,
+          sched: null,
+          /* PLACEHOLDERS: provenance is not in the prototype's data model */
+          addedOn: SEED_DATES[i % SEED_DATES.length],
+          addedBy: t && t.scope === "mine" ? "You"
+                 : t && t.scope === "theirs" ? t.owner : "Dr. Nitin"
+        };
       })
     };
   }
@@ -859,7 +1009,7 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   /* one chip renderer for every list: the banner, the applied lists, the +N counter */
   function tgClass(t, priority) {
     var shape = t.scope === "org" ? "tg--pub" : (t.scope === "theirs" ? "tg--others" : "tg--priv");
-    return "tg " + shape + " tg--" + (priority || "low");
+    return "tg " + shape + " tg--" + (priority || "normal");
   }
 
   function tgChip(a, newIds, tagName) {
@@ -1092,15 +1242,17 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
       : "Add " + selected.length + (selected.length === 1 ? " tag" : " tags");
   }
 
+  var SHEETS = ["addSheet", "tagSheet", "detailSheet"];
+
   function openSheet(el) {
     hideToast();          /* a sheet and the toast both live at the bottom edge */
+    SHEETS.forEach(function (id) { $(id).classList.remove("is-open"); });
     $("scrim").classList.add("is-open");
     el.classList.add("is-open");
   }
   function closeSheets() {
     $("scrim").classList.remove("is-open");
-    $("addSheet").classList.remove("is-open");
-    $("tagSheet").classList.remove("is-open");
+    SHEETS.forEach(function (id) { $(id).classList.remove("is-open"); });
     activeTagId = null;
   }
   function openAdd(mode) {
@@ -1250,24 +1402,143 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   }
   function hideToast() { $("toast").classList.remove("is-open"); }
 
-  /* ---------- priority sheet ---------- */
-  var PRIOS = [{ v: null, l: "None" }, { v: "low", l: "Low" }, { v: "moderate", l: "Moderate" }, { v: "high", l: "High" }];
+  /* ---------- Tag Details sheet (1965:20313) ---------- */
+  var MONTHS = ["January","February","March","April","May","June",
+                "July","August","September","October","November","December"];
+
+  /* dd/mm/yyyy as typed in the Edit sheet, shown as "29 May 2026" */
+  function prettyDate(v) {
+    var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v || "");
+    if (!m) return v || "";
+    var mo = MONTHS[parseInt(m[2], 10) - 1];
+    return mo ? parseInt(m[1], 10) + " " + mo + " " + m[3] : v;
+  }
+
+  function deadlineOf(entry) {
+    var sc = entry.sched;
+    if (!sc || !sc.on) return "\u2014";
+    if (sc.mode === "deadline") return prettyDate(sc.date) || "\u2014";
+    var a = prettyDate(sc.from), b = prettyDate(sc.to);
+    return a || b ? (a || "?") + " \u2013 " + (b || "?") : "\u2014";
+  }
+
+  function typeLabel(t) {
+    return t.scope === "org" ? "Public" : t.scope === "mine" ? "Private" : "Private";
+  }
+
+  /* PLACEHOLDER: derived from the label so the number is stable, not real */
+  function taggedCount(t) { return (t.label.length * 7) % 88 + 3; }
+
+  var ICO = {
+    type: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2A2 2 0 0 1 2.8 12V4.8A2 2 0 0 1 4.8 2.8H12a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor" stroke="none"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3 1.8"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.8" width="17.2" height="15.8" rx="2.4"/><path d="M8 3.2v3.2M16 3.2v3.2M3.4 9.8h17.2"/></svg>',
+    who: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="10" r="3"/><path d="M6.4 18.4a6 6 0 0 1 11.2 0"/></svg>',
+    cube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2.8 8 4.4v9.6l-8 4.4-8-4.4V7.2Z"/><path d="m4 7.2 8 4.4 8-4.4M12 11.6V21"/></svg>',
+    mosaic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="3.4" width="7" height="10.4" rx="1.4"/><rect x="13.6" y="3.4" width="7" height="6" rx="1.4"/><rect x="3.4" y="16.6" width="7" height="4" rx="1.4"/><rect x="13.6" y="12.4" width="7" height="8.2" rx="1.4"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 7 6.5-7 6.5"/></svg>'
+  };
+
+  function openDetails(id) {
+    var i = appliedIds().indexOf(id);
+    if (i < 0) return;
+    activeTagId = id;
+    var entry = state.applied[i], t = tag(id);
+
+    $("detailSheet").className = "sheet td tg--" + (entry.priority || "normal");
+    $("tdTitle").textContent = t.label;
+
+    function row(icon, k, v, chevron) {
+      return '<div class="td__r">' + icon + '<span class="td__k">' + k + "</span>" +
+        '<span class="td__v">' + esc(v) + "</span>" +
+        (chevron ? '<span class="td__chev">' + ICO.chev + "</span>" : "") + "</div>";
+    }
+
+    $("tdRows").innerHTML =
+      row(ICO.type, "Tag Type:", typeLabel(t), true) +
+      row(ICO.clock, "Tag Deadline:", deadlineOf(entry)) +
+      row(ICO.cal, "Added On:", entry.addedOn || "\u2014") +
+      row(ICO.who, "Added by:", entry.addedBy || "\u2014") +
+      row(ICO.cube, "Added to Entity:", ENTITY_AID) +
+      '<button class="td__link" id="tdEntities" title="Not wired in this prototype">' +
+        ICO.mosaic + taggedCount(t) + " Tagged Entities" + ICO.chev + "</button>";
+
+    $("tdDesc").textContent = t.desc
+      ? t.desc
+      : t.scope === "theirs" ? "Shared with you by " + t.owner + "." : "No description added.";
+
+    $("tdDel").hidden = !canRemove(t);
+    openSheet($("detailSheet"));
+  }
+
+  /* ---------- Edit Tag sheet ----------
+     Priorities are Figma's own three steps (1960:19584), used as the internal keys too:
+       normal   #AFEFEB   high  #FFF09F   critical  #FFD3D3
+     Beware when reading older notes: "High #FFD3D3 / Moderate / Low" was an earlier
+     naming in which High meant the top step. Here the top step is Critical. */
+  var PRIOS = ["normal", "high", "critical"];
+
+  var draft = null;   /* Cancel/Save means edits are held off the entry until saved */
 
   function openTagSheet(id) {
+    var i = appliedIds().indexOf(id);
+    if (i < 0) return;
     activeTagId = id;
-    var entry = state.applied[appliedIds().indexOf(id)];
-    var t = tag(id);
-    $("tagSheetTitle").textContent = t.label;
-    $("removeBtn").hidden = !canRemove(t);
-    $("ownerLine").textContent = t.scope === "theirs"
-      ? "Shared by " + t.owner + (canRemove(t) ? "" : " \u2014 only an admin can remove it")
-      : t.scope === "mine" ? "Your private tag" : "Public tag" + (t.category ? " \u00b7 " + t.category : "");
-    $("prioSeg").innerHTML = PRIOS.map(function (p) {
-      var on = entry.priority === p.v;
-      return '<button data-prio="' + (p.v || "") + '" class="' + (on ? "is-on" : "") + '">' +
-        (p.v ? '<span class="dot dot--' + p.v + '"></span>' : "") + p.l + "</button>";
-    }).join("");
+    var sc = state.applied[i].sched || {};
+    draft = {
+      priority: state.applied[i].priority || "normal",
+      on: !!sc.on, mode: sc.mode || "deadline",
+      date: sc.date || "", from: sc.from || "", to: sc.to || ""
+    };
+    renderEdit();
     openSheet($("tagSheet"));
+  }
+
+  function dateField(key, val, label) {
+    return (label ? '<p class="et__datelbl">' + label + "</p>" : "") +
+      '<div class="et__date"><input type="text" data-date="' + key +
+      '" placeholder="dd/mm/yyyy" inputmode="numeric" value="' + esc(val || "") + '">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.8" width="17.2" height="15.8" rx="2.4"/><path d="M8 3.2v3.2M16 3.2v3.2M3.4 9.8h17.2"/></svg></div>';
+  }
+
+  function renderEdit() {
+    var t = tag(activeTagId);
+    /* the chip keeps its own shape: pill if public, pointed if private */
+    $("etChip").innerHTML = '<span class="' + tgClass(t, draft.priority) + '">' +
+      '<span class="tg__b">' + esc(t.label) + "</span>" +
+      (t.scope === "org" ? "" : TG_POINT) + "</span>";
+
+    $("etPrios").innerHTML = PRIOS.map(function (v) {
+      return '<button class="et__prio' + (draft.priority === v ? " is-on" : "") +
+        '" data-p="' + v + '">' + v.charAt(0).toUpperCase() + v.slice(1) + "</button>";
+    }).join("");
+
+    $("etSw").classList.toggle("is-on", draft.on);
+    $("etSw").setAttribute("aria-checked", draft.on ? "true" : "false");
+    $("etWhen").hidden = !draft.on;
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-mode]"), function (b) {
+      b.classList.toggle("is-on", b.getAttribute("data-mode") === draft.mode);
+    });
+    $("etDates").innerHTML = draft.mode === "deadline"
+      ? dateField("date", draft.date)
+      : dateField("from", draft.from, "From") + dateField("to", draft.to, "To");
+  }
+
+  function saveEdit() {
+    var i = appliedIds().indexOf(activeTagId);
+    if (i > -1) {
+      state.applied[i].priority = draft.priority;
+      state.applied[i].sched = draft.on
+        ? (draft.mode === "deadline"
+            ? { on: true, mode: "deadline", date: draft.date }
+            : { on: true, mode: "period", from: draft.from, to: draft.to })
+        : null;
+    }
+    var label = tag(activeTagId).label;
+    closeSheets();
+    renderAll();
+    toast(label + " updated");
   }
 
   /* ---------- events ---------- */
@@ -1306,7 +1577,14 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
     if ((el = e.target.closest("[data-shared]"))) {
       newShared = el.getAttribute("data-shared") === "yes"; renderPool(); return;
     }
-    if ((el = e.target.closest("[data-open-tag]"))) { openTagSheet(el.getAttribute("data-open-tag")); return; }
+    if ((el = e.target.closest("[data-open-tag]"))) { openDetails(el.getAttribute("data-open-tag")); return; }
+    if (e.target.closest("#tdEdit")) { openTagSheet(activeTagId); return; }
+    if (e.target.closest("#tdDel")) {
+      var rid = activeTagId;
+      closeSheets();
+      removeTag(rid);
+      return;
+    }
     if (e.target.closest("[data-close]")) { closeSheets(); return; }
 
     if ((el = e.target.closest("[data-pick]"))) {
@@ -1326,12 +1604,12 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
       $("search").value = "";
       renderPool(); renderFoot(); save(); return;
     }
-    if ((el = e.target.closest("[data-prio]"))) {
-      var v = el.getAttribute("data-prio") || null;
-      var entry = state.applied[appliedIds().indexOf(activeTagId)];
-      if (entry) entry.priority = v;
-      var keep = activeTagId;
-      renderAll(); openTagSheet(keep); return;
+    if ((el = e.target.closest("[data-p]"))) {
+      draft.priority = el.getAttribute("data-p"); renderEdit(); return;
+    }
+    if (e.target.closest("#etSw")) { draft.on = !draft.on; renderEdit(); return; }
+    if ((el = e.target.closest("[data-mode]"))) {
+      draft.mode = el.getAttribute("data-mode"); renderEdit(); return;
     }
   });
 
@@ -1342,10 +1620,12 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
     applyTags(ids);
   });
 
-  $("removeBtn").addEventListener("click", function () {
-    var id = activeTagId;
-    closeSheets();
-    removeTag(id);
+  $("etCancel").addEventListener("click", closeSheets);
+  $("etSave").addEventListener("click", saveEdit);
+  /* typed dates live on the draft, so Cancel really discards them */
+  $("tagSheet").addEventListener("input", function (e) {
+    var f = e.target.closest("[data-date]");
+    if (f) draft[f.getAttribute("data-date")] = f.value;
   });
 
   $("csBack").addEventListener("click", closeCreate);
