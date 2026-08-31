@@ -128,12 +128,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
 .latin{margin:1px 0 7px;font-style:italic;font-size:12.5px;opacity:.84;}
 .facts{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0;font-size:12px;font-weight:500;opacity:.95;}
 .facts span b{font-weight:600;opacity:.72;font-weight:500;}
-.headtags{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:0 16px 14px;}
-.headtag{
-  background:rgba(255,255,255,.92);color:#2A3A31;border-radius:999px;
-  padding:3px 9px;font-size:11px;font-weight:600;letter-spacing:.005em;
-}
-.headtag--more{background:rgba(10,16,12,.42);color:#fff;backdrop-filter:blur(4px);}
+.headtags{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:0 16px 14px;}
+.headcount{color:#fff;font-size:13px;font-weight:600;padding:0 4px;text-shadow:0 1px 3px rgba(0,0,0,.5);}
 .addtag{
   flex:none;width:21px;height:21px;padding:0;border-radius:50%;
   display:grid;place-items:center;
@@ -143,41 +139,79 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
 .addtag svg{display:block;width:12px;height:12px;}
 .addtag:active{transform:scale(.9);}
 
+/* ---------- tag chips, per Figma 1974:15833 ----------
+   Public  : full pill both sides, no point
+   Private : 4px left corners, square right edge, 13.9265x28 pointed head
+   Others  : as private, plus a 4px left bar in the darker priority tone
+   Fill is the priority: High/Moderate/Low. Bar tones sampled from the frame. */
+.tg{
+  display:inline-flex;align-items:stretch;flex:none;max-width:100%;
+  font-size:14px;line-height:normal;color:var(--tg-fill);
+  --tg-fill:#AFEFEB;--tg-bar:#00AFD6;
+}
+.tg--high{--tg-fill:#FFD3D3;--tg-bar:#F37B8D;}
+.tg--moderate{--tg-fill:#FFF09F;--tg-bar:#E4B819;}
+.tg--low{--tg-fill:#AFEFEB;--tg-bar:#00AFD6;}
+.tg__b{
+  background:var(--tg-fill);color:#000;height:28px;
+  display:inline-flex;align-items:center;padding:0 4px 0 8px;
+  border-radius:4px 0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tg__p{display:block;flex:none;width:13.9265px;height:28px;}
+.tg--pub .tg__b{border-radius:999px;padding:0 12px;}
+.tg--pub .tg__p{display:none;}
+.tg--others .tg__b{position:relative;padding-left:12px;}
+.tg--others .tg__b::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:var(--tg-bar);border-radius:4px 0 0 4px;
+}
+button.tg{cursor:pointer;transition:transform .12s ease;}
+button.tg:active{transform:scale(.96);}
+.tg.is-new{animation:pop .34s cubic-bezier(.2,.9,.3,1.2);}
+.tgrow{display:flex;flex-wrap:wrap;gap:4px 4px;align-items:center;}
+
 /* ---------- body ---------- */
 .sheetless{background:var(--app-surface);border-radius:18px 18px 0 0;margin-top:-14px;position:relative;padding-bottom:28px;min-height:340px;}
 .tabs{display:flex;gap:2px;padding:4px 8px 0;border-bottom:1px solid var(--app-line);}
 .tab{flex:1;padding:13px 4px 11px;font-size:13.5px;font-weight:600;color:var(--app-ink-3);border-bottom:2px solid transparent;margin-bottom:-1px;}
 .tab.is-active{color:var(--app-green);border-bottom-color:var(--app-green);}
 
-/* public / private sub-tabs */
-.subtabs{display:flex;gap:6px;padding:12px 16px 2px;}
+/* search + filter + history row */
+.srow{display:flex;align-items:center;gap:8px;padding:14px 16px 12px;}
+.sfield{
+  flex:1;display:flex;align-items:center;gap:9px;min-width:0;
+  background:var(--app-line-2);border-radius:10px;padding:0 12px;
+}
+.sfield svg{width:17px;height:17px;flex:none;color:var(--app-ink-3);}
+.sfield input{flex:1;min-width:0;border:0;background:none;outline:none;padding:12px 0;font:inherit;font-size:14px;color:var(--app-ink);}
+.sfield input::placeholder{color:var(--app-ink-3);}
+.sicon{
+  flex:none;width:44px;height:44px;padding:0;border-radius:10px;
+  background:var(--app-line-2);color:var(--app-ink-2);display:grid;place-items:center;
+}
+.sicon svg{display:block;width:19px;height:19px;}
+.sicon:active{background:var(--app-line);}
+
+/* public / private sub-tabs, underlined like the frame */
+.subtabs{display:flex;padding:0 16px;border-bottom:1px solid var(--app-line);}
 .subtab{
-  flex:1;padding:8px 6px;border-radius:9px;background:var(--app-chip);color:var(--app-ink-2);
-  font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;
+  flex:1;padding:12px 4px 11px;font-size:14px;font-weight:600;color:var(--app-ink-3);
+  border-bottom:2px solid transparent;margin-bottom:-1px;
 }
-.subtab.is-active{background:var(--app-green);color:#fff;}
-.subtab__n{
-  font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;opacity:.66;
-  font-variant-numeric:tabular-nums;
-}
-.subhead{margin-top:16px;}
-.owner{
-  font-family:"JetBrains Mono",monospace;font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;
-  color:var(--app-ink-3);border-left:1px solid var(--app-line);padding-left:6px;margin-right:2px;
-}
-.achip__lock{padding:8px 11px 8px 6px;color:var(--app-ink-3);display:grid;place-items:center;opacity:.5;}
-.achip__lock svg{width:11px;height:11px;}
+.subtab.is-active{color:var(--app-green);border-bottom-color:var(--app-green);}
+.sect{font-size:16px;font-weight:600;color:var(--app-ink);margin:0 0 12px;letter-spacing:-.01em;}
+.sect--rule{margin-top:24px;padding-top:22px;border-top:1px solid var(--app-line);}
 
 /* contextual floating add button */
 .fab{
-  position:absolute;right:14px;bottom:16px;z-index:4;padding:0 16px 0 13px;height:46px;
-  display:inline-flex;align-items:center;gap:8px;border-radius:999px;
-  background:var(--app-green);color:#fff;font-size:14px;font-weight:700;letter-spacing:-.005em;
+  position:absolute;right:16px;bottom:20px;z-index:4;width:56px;height:56px;padding:0;
+  display:grid;place-items:center;border-radius:16px;
+  background:var(--app-green);color:#fff;
   box-shadow:0 6px 18px rgba(14,24,18,.28);
-  transition:transform .14s cubic-bezier(.2,.9,.3,1.2),background .16s ease;
+  transition:transform .14s cubic-bezier(.2,.9,.3,1.2);
 }
-.fab svg{width:17px;height:17px;flex:none;}
-.fab:active{transform:scale(.95);}
+.fab svg{display:block;width:30px;height:30px;}
+.fab:active{transform:scale(.94);}
 
 /* permission notice */
 .notice{
@@ -238,23 +272,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
 .qchip.is-new{animation:pop .34s cubic-bezier(.2,.9,.3,1.2);}
 @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
 
-/* applied list */
-.applied{display:flex;flex-wrap:wrap;gap:7px;}
-.achip{
-  display:inline-flex;align-items:center;gap:0;
-  background:var(--app-chip);color:var(--app-chip-ink);border-radius:999px;
-  font-size:13px;font-weight:600;overflow:hidden;
-}
-.achip__label{display:inline-flex;align-items:center;gap:6px;padding:8px 4px 8px 12px;}
-.achip__x{padding:8px 11px 8px 6px;color:var(--app-ink-3);display:grid;place-items:center;}
-.achip__x svg{width:11px;height:11px;}
-.achip__x:active{color:var(--app-rose);}
-.dot{width:6px;height:6px;border-radius:50%;flex:none;}
-.dot--low{background:var(--app-slate);}
-.dot--moderate{background:var(--app-amber);}
-.dot--high{background:var(--app-rose);}
-.achip.is-new{animation:pop .34s cubic-bezier(.2,.9,.3,1.2);}
+/* priority swatches in the tag sheet use the chip fills */
+.dot{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16);}
+.dot--low{background:#AFEFEB;}
+.dot--moderate{background:#FFF09F;}
+.dot--high{background:#FFD3D3;}
 .empty{color:var(--app-ink-3);font-size:13px;padding:2px 0 8px;}
+.ownerline{margin:-2px 0 16px;font-size:12.5px;color:var(--app-ink-3);}
 
 /* ---------- scrim + sheets ---------- */
 .scrim{position:absolute;inset:0;background:rgba(14,24,18,.42);opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:5;}
@@ -522,21 +546,29 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
               <div class="quickrow" id="quickRow"></div>
             </section>
 
+            <div class="srow">
+              <div class="sfield">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+                <input id="tagFilter" type="text" placeholder="Search Tags" autocomplete="off" spellcheck="false">
+              </div>
+              <button class="sicon" aria-label="Filter tags" title="Filter is not wired in this prototype"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
+              <button class="sicon" aria-label="Tag history" title="Tag history is not wired in this prototype"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12a8.8 8.8 0 1 0 2.6-6.2M3.2 5v4h4"/><path d="M12 8v4.4l3 1.8"/></svg></button>
+            </div>
+
             <div class="subtabs" id="subTabs">
-              <button class="subtab is-active" data-subtab="public">Public Tags <span class="subtab__n" id="nPublic"></span></button>
-              <button class="subtab" data-subtab="private">Private Tags <span class="subtab__n" id="nPrivate"></span></button>
+              <button class="subtab is-active" data-subtab="public">Public Tags</button>
+              <button class="subtab" data-subtab="private">Private Tags</button>
             </div>
 
             <section class="block" id="panelPublic">
-              <h3 class="eyebrow">On Shera <span class="eyebrow__note" id="pubNote"></span></h3>
-              <div class="applied" id="pubList"></div>
+              <div class="tgrow" id="pubList"></div>
             </section>
 
             <section class="block" id="panelPrivate" hidden>
-              <h3 class="eyebrow">My private tags <span class="eyebrow__note" id="mineNote"></span></h3>
-              <div class="applied" id="mineList"></div>
-              <h3 class="eyebrow subhead">Tags by others <span class="eyebrow__note" id="theirsNote"></span></h3>
-              <div class="applied" id="theirsList"></div>
+              <h3 class="sect">My Tags</h3>
+              <div class="tgrow" id="mineList"></div>
+              <h3 class="sect sect--rule">Tags by Others</h3>
+              <div class="tgrow" id="theirsList"></div>
             </section>
           </div>
         </div>
@@ -571,6 +603,7 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
             <button class="sheet__close" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
           </div>
           <div class="sheet__body">
+            <p class="ownerline" id="ownerLine"></p>
             <p class="plabel">Priority</p>
             <div class="seg" id="prioSeg"></div>
             <p class="hintline">Priority is optional and only narrows filters &mdash; it never blocks adding a tag.</p>
@@ -716,6 +749,13 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   var SEED_DAYS = { "Sick":1, "Limping":2, "Not Eating":3, "Medication Due":6, "Under Observation":9,
     "Night Watch":4, "Aggressive":12, "In Transit":15, "Vaccination Due":20, "Special Diet":22 };
 
+  var SEED_PRIORITY = {
+    "Aggressive":"high","Anaesthesia Due":"high","In Transit":"high","Sick":"high",
+    "Abnormal Behaviour":"moderate","Chronic Condition":"moderate","Medication Due":"moderate",
+    "Special Diet":"moderate","Vet Follow-up":"moderate","Feeds Late":"moderate",
+    "Elderly":"low","Nocturnal":"low","Not Eating":"low","Night Watch":"low","Tail Injury":"high"
+  };
+
   var START_APPLIED = ["Aggressive","Anaesthesia Due","In Transit","Abnormal Behaviour","Special Diet",
     "Elderly","Nocturnal","Under Observation","Chronic Condition","Dental Issue","Hand Reared","Quarantine",
     "Night Watch","Vet Follow-up","Tail Injury","Feeds Late"];
@@ -750,7 +790,9 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
       vocab: vocab,
       categories: CATEGORIES.slice(),
       me: { name: "You", isAdmin: false },
-      applied: START_APPLIED.map(function (l) { return { id: slug(l), priority: null }; })
+      applied: START_APPLIED.map(function (l) {
+        return { id: slug(l), priority: SEED_PRIORITY[l] || null };
+      })
     };
   }
 
@@ -810,16 +852,34 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
 
   var $ = function (id) { return document.getElementById(id); };
   var svgPlus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
-  var svgX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   var svgTick = '<svg class="pchip__tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  var TG_POINT = '<svg class="tg__p" viewBox="0 0 13.9265 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<path d="M3.53516 0C4.89997 0 6.17126 0.695706 6.90625 1.8457L13.2969 11.8457C14.1363 13.1591 14.1363 14.8409 13.2969 16.1543L6.90625 26.1543C6.17126 27.3043 4.89997 28 3.53516 28H0V0H3.53516Z" fill="currentColor"/></svg>';
+
+  /* one chip renderer for every list: the banner, the applied lists, the +N counter */
+  function tgClass(t, priority) {
+    var shape = t.scope === "org" ? "tg--pub" : (t.scope === "theirs" ? "tg--others" : "tg--priv");
+    return "tg " + shape + " tg--" + (priority || "low");
+  }
+
+  function tgChip(a, newIds, tagName) {
+    var t = tag(a.id);
+    var isNew = newIds && newIds.indexOf(a.id) > -1;
+    return '<button class="' + tgClass(t, a.priority) + (isNew ? " is-new" : "") + '"' +
+      ' data-open-tag="' + a.id + '"' +
+      ' aria-label="' + esc(t.label) + (t.scope === "theirs" ? ", shared by " + esc(t.owner) : "") + '">' +
+      '<span class="tg__b">' + esc(t.label) + "</span>" +
+      (t.scope === "org" ? "" : TG_POINT) + "</button>";
+  }
+
   var svgLock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
 
   /* ---------- rendering ---------- */
   function renderHead() {
-    var el = $("headTags"), ids = appliedIds(), shown = ids.slice(0, 4), rest = ids.length - shown.length;
-    el.innerHTML = shown.map(function (id) {
-      return '<span class="headtag">' + esc(tag(id).label) + "</span>";
-    }).join("") + (rest > 0 ? '<span class="headtag headtag--more">+' + rest + "</span>" : "") +
+    var el = $("headTags"), list = state.applied;
+    var shown = list.slice(0, 5), rest = list.length - shown.length;
+    el.innerHTML = shown.map(function (a) { return tgChip(a); }).join("") +
+      (rest > 0 ? '<span class="headcount">+' + rest + "</span>" : "") +
       '<button class="addtag" data-more aria-label="Add a tag to Shera">' + svgPlus + "</button>";
   }
 
@@ -844,32 +904,23 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
     }).join("") + '<button class="qchip qchip--more" data-more>More&hellip;</button>';
   }
 
-  function achip(a, newIds) {
-    var t = tag(a.id), isNew = newIds && newIds.indexOf(a.id) > -1;
-    var dot = a.priority ? '<span class="dot dot--' + a.priority + '"></span>' : "";
-    var by = t.scope === "theirs" ? '<span class="owner">' + esc(t.owner) + "</span>" : "";
-    var tail = canRemove(t)
-      ? '<button class="achip__x" data-remove="' + a.id + '" aria-label="Remove ' + esc(t.label) + '">' + svgX + "</button>"
-      : '<span class="achip__lock" title="Only an admin can remove another user\u2019s tag">' + svgLock + "</span>";
-    return '<span class="achip' + (isNew ? " is-new" : "") + '">' +
-      '<button class="achip__label" data-open-tag="' + a.id + '">' + dot + esc(t.label) + "</button>" +
-      by + tail + "</span>";
-  }
-
-  function fillList(elId, noteId, list, newIds, emptyText) {
-    $(noteId).textContent = list.length + (list.length === 1 ? " tag" : " tags");
+  function fillList(elId, list, newIds, emptyText) {
     $(elId).innerHTML = list.length
-      ? list.map(function (a) { return achip(a, newIds); }).join("")
+      ? list.map(function (a) { return tgChip(a, newIds); }).join("")
       : '<p class="empty">' + emptyText + "</p>";
   }
 
   function renderApplied(newIds) {
-    var pub = appliedOf("org"), mine = appliedOf("mine"), theirs = appliedOf("theirs");
-    fillList("pubList", "pubNote", pub, newIds, "No public tags on Shera yet.");
-    fillList("mineList", "mineNote", mine, newIds, "You have not added a private tag to Shera.");
-    fillList("theirsList", "theirsNote", theirs, newIds, "Nobody has shared a private tag on Shera.");
-    $("nPublic").textContent = pub.length;
-    $("nPrivate").textContent = mine.length + theirs.length;
+    var q = $("tagFilter").value.trim().toLowerCase();
+    function pick(scope) {
+      return appliedOf(scope).filter(function (a) {
+        return !q || tag(a.id).label.toLowerCase().indexOf(q) > -1;
+      });
+    }
+    var none = q ? "No tag here matches \u201c" + esc(q) + "\u201d." : null;
+    fillList("pubList", pick("org"), newIds, none || "No public tags on Shera yet.");
+    fillList("mineList", pick("mine"), newIds, none || "You have not added a private tag to Shera.");
+    fillList("theirsList", pick("theirs"), newIds, none || "Nobody has shared a private tag on Shera.");
   }
 
   /* ---------- sub-tabs and the contextual add button ---------- */
@@ -884,10 +935,10 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
 
   function renderFab() {
     var f = $("fab");
-    f.innerHTML = svgPlus +
-      "<span>" + (subtab === "public" ? "Add public tag" : "Add private tag") + "</span>";
-    f.setAttribute("aria-label",
-      subtab === "public" ? "Add a public tag to Shera" : "Add a private tag to Shera");
+    f.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 7.6v8.8M7.6 12h8.8"/></svg>';
+    var lbl = subtab === "public" ? "Add a public tag to Shera" : "Add a private tag to Shera";
+    f.setAttribute("aria-label", lbl);
+    f.setAttribute("title", lbl);
   }
 
   function renderLedger() {
@@ -1205,7 +1256,12 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   function openTagSheet(id) {
     activeTagId = id;
     var entry = state.applied[appliedIds().indexOf(id)];
-    $("tagSheetTitle").textContent = tag(id).label;
+    var t = tag(id);
+    $("tagSheetTitle").textContent = t.label;
+    $("removeBtn").hidden = !canRemove(t);
+    $("ownerLine").textContent = t.scope === "theirs"
+      ? "Shared by " + t.owner + (canRemove(t) ? "" : " \u2014 only an admin can remove it")
+      : t.scope === "mine" ? "Your private tag" : "Public tag" + (t.category ? " \u00b7 " + t.category : "");
     $("prioSeg").innerHTML = PRIOS.map(function (p) {
       var on = entry.priority === p.v;
       return '<button data-prio="' + (p.v || "") + '" class="' + (on ? "is-on" : "") + '">' +
@@ -1250,7 +1306,6 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
     if ((el = e.target.closest("[data-shared]"))) {
       newShared = el.getAttribute("data-shared") === "yes"; renderPool(); return;
     }
-    if ((el = e.target.closest("[data-remove]"))) { removeTag(el.getAttribute("data-remove")); return; }
     if ((el = e.target.closest("[data-open-tag]"))) { openTagSheet(el.getAttribute("data-open-tag")); return; }
     if (e.target.closest("[data-close]")) { closeSheets(); return; }
 
@@ -1304,6 +1359,7 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   $("scrim").addEventListener("click", closeSheets);
   $("undoBtn").addEventListener("click", undo);
   $("search").addEventListener("input", function () { renderPool(); });
+  $("tagFilter").addEventListener("input", function () { renderApplied(); });
 
   /* the role switch lives in the rail, outside the phone, so it costs no taps */
   $("roleSeg").addEventListener("click", function (e) {
