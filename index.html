@@ -501,6 +501,17 @@ button.td__chev.is-open{transform:rotate(180deg);}
 .et__sched{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:12px 0;}
 .et__sched .et__row{width:auto;}
 .et__sched .et__row svg{width:20px;height:20px;}
+
+/* the description belongs to the tag, not to this animal, hence the hint under it */
+.et__desc{
+  display:flex;flex-direction:column;gap:10px;width:100%;
+  padding:12px 0 2px;border-top:.5px solid var(--md-outline-variant);
+}
+.et__desc[hidden]{display:none;}
+.et__desc .et__row{width:auto;}
+.et__desc .et__row svg{width:20px;height:20px;}
+.et__desc textarea.fld{height:76px;}
+.et__deschint{margin:0;font-size:12px;line-height:1.45;color:var(--md-on-surface-variant);}
 .sw{flex:none;width:53px;height:32px;padding:0;border-radius:100px;background:var(--md-outline-variant);position:relative;transition:background .18s ease;}
 .sw::after{
   content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:23px;background:#fff;
@@ -962,6 +973,18 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
                   <button class="et__radio" data-mode="period"><i></i>Specific Time Period</button>
                 </div>
                 <div class="et__dates" id="etDates"></div>
+              </div>
+
+              <div class="et__desc" id="etDescWrap" hidden>
+                <div class="et__row">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.4"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5"/></svg>
+                  <span class="et__label">Tag Description</span>
+                </div>
+                <div class="ta">
+                  <textarea class="fld" id="etDesc" placeholder="Add additional notes...."></textarea>
+                  <button class="mic" id="etMic" aria-label="Dictate (not wired in this prototype)" title="Voice input is not wired in this prototype"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9.2" y="2.8" width="5.6" height="11" rx="2.8"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2"/></svg></button>
+                </div>
+                <p class="et__deschint">Applies to this tag everywhere it is used.</p>
               </div>
             </div>
           </div>
@@ -2142,6 +2165,9 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   /* Only your own private tag offers the disclosure: sharing is the owner's call,
      so a public tag has no arrow, and neither does someone else's private tag. */
   function canShare(t) { return t.scope === "mine"; }
+  /* a description is the tag's own, shared by every entity carrying it, so only the
+     owner of a private word may rewrite it. Public wording stays an admin matter. */
+  function canEditDesc(t) { return t.scope === "mine"; }
 
   function renderDetails() {
     var i = appliedIds().indexOf(activeTagId);
@@ -2225,10 +2251,14 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
     activeTagId = id;
     var sc = state.applied[i].sched || {};
     draft = {
+      desc: tag(id).desc || "",
       priority: state.applied[i].priority || "normal",
       on: !!sc.on, mode: sc.mode || "deadline",
       date: sc.date || "", from: sc.from || "", to: sc.to || ""
     };
+    /* seeded once on open: renderEdit must never rewrite it, or typing a description
+       and then tapping a priority chip would throw the caret back to the start */
+    $("etDesc").value = draft.desc;
     renderEdit();
     openSheet($("tagSheet"));
   }
@@ -2252,6 +2282,8 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
         '" data-p="' + v + '">' + v.charAt(0).toUpperCase() + v.slice(1) + "</button>";
     }).join("");
 
+    $("etDescWrap").hidden = !canEditDesc(t);
+
     $("etSw").classList.toggle("is-on", draft.on);
     $("etSw").setAttribute("aria-checked", draft.on ? "true" : "false");
     $("etWhen").hidden = !draft.on;
@@ -2274,7 +2306,11 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
             : { on: true, mode: "period", from: draft.from, to: draft.to })
         : null;
     }
-    var label = tag(activeTagId).label;
+    /* priority and schedule belong to this animal's entry; the description belongs
+       to the tag itself, so it is written to the vocabulary, not to the entry */
+    var t = tag(activeTagId);
+    if (canEditDesc(t)) t.desc = (draft.desc || "").trim();
+    var label = t.label;
     closeSheets();
     renderAll();
     toast(label + " updated");
@@ -2445,6 +2481,7 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   $("etSave").addEventListener("click", saveEdit);
   /* typed dates live on the draft, so Cancel really discards them */
   $("tagSheet").addEventListener("input", function (e) {
+    if (e.target.id === "etDesc") { draft.desc = e.target.value; return; }
     var f = e.target.closest("[data-date]");
     if (f) draft[f.getAttribute("data-date")] = f.value;
   });
