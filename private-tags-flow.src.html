@@ -1,0 +1,310 @@
+<meta charset="utf-8">
+<title>Private Tags Flow</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+<!-- The app's own styles, copied verbatim from index.html so every screen below is the real UI.
+     Regenerate with: python3 tools/build-flow.py -->
+<style>
+/*@@APP_CSS@@*/
+</style>
+
+<style>
+/* ---------- storyboard shell (uf-*) ---------- */
+body{overflow-x:clip;}
+.uf{max-width:1240px;margin:0 auto;padding:40px max(4vw,16px) 72px;}
+.uf-mast{padding-bottom:22px;border-bottom:1px solid var(--line);}
+.uf-mast h1{font-family:"Bricolage Grotesque","Hanken Grotesk",sans-serif;font-weight:700;font-size:clamp(30px,4vw,44px);letter-spacing:-.022em;line-height:1.08;margin:0 0 10px;max-width:22ch;}
+.uf-mast p{margin:0;color:var(--ink-2);font-size:16px;max-width:66ch;}
+.uf-mast a{color:var(--accent);font-weight:600;}
+.uf-rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px;margin-top:20px;}
+.uf-rule div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;}
+.uf-rule b{display:block;font-size:15.5px;}
+.uf-rule span{font-size:14px;color:var(--ink-2);}
+.uf-cast{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:20px;align-items:center;font-size:14px;color:var(--ink-2);}
+.uf-who{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--ink);font-size:14px;}
+.uf-av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#fff;flex:none;}
+.uf-av--o{background:#0F7A52;}.uf-av--v{background:#647A8A;}.uf-av--m{background:#B4485C;}.uf-av--d{background:#95A39A;}
+.uf-key{display:inline-flex;align-items:center;gap:8px;margin-left:auto;}
+.uf-key i{width:22px;height:14px;border:2px dashed #C98A16;border-radius:4px;}
+
+.uf-lane{margin-top:44px;}
+.uf-lane h2{font-family:"Bricolage Grotesque","Hanken Grotesk",sans-serif;font-size:clamp(22px,2.6vw,28px);font-weight:700;letter-spacing:-.018em;margin:0 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.uf-lane > p{margin:0;color:var(--ink-2);max-width:70ch;}
+.uf-row{display:flex;align-items:flex-start;overflow-x:auto;gap:0;margin-top:18px;padding:6px 2px 14px;scroll-snap-type:x proximity;}
+.uf-step{flex:none;width:256px;scroll-snap-align:start;}
+.uf-arrow{flex:none;width:34px;align-self:center;margin-top:-90px;color:var(--ink-3);display:grid;place-items:center;}
+.uf-arrow svg{width:24px;height:24px;}
+.uf-or{flex:none;width:34px;align-self:center;margin-top:-90px;text-align:center;font-size:12px;font-weight:700;color:var(--ink-3);}
+
+/* the device, scaled so four screens sit across a laptop */
+.uf-dev{zoom:.68;width:376px;background:var(--surface);border:1px solid var(--line);border-radius:34px;padding:8px;box-shadow:var(--shadow);}
+.uf-dev .screen{height:720px;min-height:0;}
+.uf-dev .scroll{overflow:hidden;}
+.uf-dev .sheet,.uf-dev .toast,.uf-dev .scrim{transition:none;}
+
+.uf-cap{margin-top:12px;font-size:14px;line-height:1.45;color:var(--ink-2);}
+.uf-cap b{display:block;color:var(--ink);font-size:15px;margin:6px 0 2px;}
+.uf-tagnew{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#8A5C08;background:#FBEBC8;border-radius:5px;padding:1px 6px;vertical-align:2px;}
+
+/* marks what this proposal adds to the existing UI */
+.uf-new{outline:2.5px dashed #C98A16;outline-offset:4px;border-radius:8px;}
+.uf-focus{outline:2.5px solid var(--app-green);outline-offset:3px;border-radius:5px;}
+
+/* labelled remove buttons on Tag Details (new) */
+.td__acts{flex-wrap:wrap;}
+.uf-act{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:8px;font-size:14px;font-weight:600;color:#E93353;}
+.uf-act svg{width:20px;height:20px;flex:none;}
+.dlg__btn--del.uf-wide{width:auto;flex:1.3;}
+
+/* an OS notification on the owner's phone */
+.uf-push{position:absolute;top:12px;left:10px;right:10px;z-index:9;background:rgba(255,255,255,.97);border-radius:18px;padding:12px 14px;display:flex;gap:11px;box-shadow:0 12px 30px rgba(10,20,14,.3);color:#14201B;}
+.uf-push i{width:34px;height:34px;border-radius:9px;background:var(--app-green);flex:none;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:13px;}
+.uf-push small{display:block;font-size:12px;color:#66766C;}
+.uf-push p{margin:1px 0 0;font-size:14px;line-height:1.35;}
+
+/* someone who cannot see the animal at all */
+.uf-blank{height:720px;border-radius:26px;background:var(--app-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--app-ink-2);font-size:17px;}
+.uf-blank svg{width:56px;height:56px;color:var(--app-ink-3);margin-bottom:16px;}
+.uf-blank b{color:var(--app-ink);font-size:19px;margin-bottom:6px;}
+
+.uf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px;margin-top:18px;}
+.uf-cards div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14.5px;color:var(--ink-2);}
+.uf-cards b{display:block;color:var(--ink);font-size:15.5px;margin-bottom:3px;}
+.uf-foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-3);}
+</style>
+
+<div class="uf">
+  <header class="uf-mast">
+    <h1>Private tags: who sees them, and who can take them off</h1>
+    <p>The proposed rules for a private tag that is "visible to all", shown screen by screen in the Antz app. One tag, <b>Feeding Watch</b>, on one animal, Shera, seen by five people. Want to tap through the app itself? <a href="index.html">Open the clickable prototype</a>.</p>
+    <div class="uf-rule">
+      <div><b>Only the owner removes it for everyone</b><span>The keeper who created the tag can take it off the animal for all.</span></div>
+      <div><b>Everyone else can only "Remove for me"</b><span>It leaves their own screen only. Final, apart from a 10-second Undo.</span></div>
+      <div><b>A moderator can remove it for everyone</b><span>For abusive tags or owners who have left. The owner is told.</span></div>
+    </div>
+    <div class="uf-cast">
+      <span class="uf-who"><span class="uf-av uf-av--o">PR</span>Priya R., owner</span>
+      <span class="uf-who"><span class="uf-av uf-av--v">AM</span>Arjun M., viewer</span>
+      <span class="uf-who"><span class="uf-av uf-av--v">MS</span>Meera S., viewer</span>
+      <span class="uf-who"><span class="uf-av uf-av--m">RK</span>Rajesh K., moderator</span>
+      <span class="uf-who"><span class="uf-av uf-av--d">KV</span>Kavya V., no access to this site</span>
+      <span class="uf-key"><i></i>New in this proposal</span>
+    </div>
+  </header>
+
+  <section class="uf-lane">
+    <h2><span class="uf-av uf-av--o">PR</span>1. Priya adds a private tag and makes it visible to all</h2>
+    <p>Only the creator can put a private tag on an animal: the Add Tags sheet lists only your own private tags. The switch decides who else sees it.</p>
+    <div class="uf-row" data-lane="add"></div>
+  </section>
+
+  <section class="uf-lane">
+    <h2>2. Who sees it on Shera</h2>
+    <p>The owner sees it under My Tags. Everyone else with access to Shera's site sees it under Tags by Others, with the coloured bar that marks someone else's tag. With the switch off, only Priya would see it.</p>
+    <div class="uf-row" data-lane="see"></div>
+  </section>
+
+  <section class="uf-lane">
+    <h2><span class="uf-av uf-av--v">AM</span>3. Arjun removes it for himself</h2>
+    <p>The same minus button, now labelled for what it does. Only Arjun's screen changes. Priya is not told, nothing is written to history, and no one else loses the tag.</p>
+    <div class="uf-row" data-lane="me"></div>
+  </section>
+
+  <section class="uf-lane">
+    <h2><span class="uf-av uf-av--o">PR</span>4. Priya removes it for everyone</h2>
+    <p>As the owner, Priya's button removes the tag from Shera for all. Any "Remove for me" choices on it are cleared, and the removal is written to history. The tag stays in Priya's list for use on other animals.</p>
+    <div class="uf-row" data-lane="owner"></div>
+  </section>
+
+  <section class="uf-lane">
+    <h2><span class="uf-av uf-av--m">RK</span>5. Rajesh, a moderator, removes it for everyone</h2>
+    <p>For an abusive tag, or an owner who has left. A moderator sees both choices. Choosing everyone names the owner, notifies her, and puts the moderator's name in history.</p>
+    <div class="uf-row" data-lane="mod"></div>
+  </section>
+
+  <section class="uf-lane">
+    <h2>6. How it can come back, and the edge cases</h2>
+    <div class="uf-cards">
+      <div><b>Arjun taps Remove for me by mistake</b>Undo on the toast within 10 seconds. After that there is no way back for him.</div>
+      <div><b>Priya removes it, then adds it again</b>A fresh tagging. Arjun sees it again, because his earlier removal was cleared.</div>
+      <div><b>Priya switches visibility off, then on</b>Arjun's removal is kept. He still does not see it.</div>
+      <div><b>Priya renames it or sets a deadline</b>Still gone for Arjun. It is the same tag on the same animal.</div>
+      <div><b>Arjun removed it on Shera only</b>He still sees it on other animals. Remove for me is one animal at a time.</div>
+      <div><b>Arjun and Meera both remove it</b>Each choice is their own. They never add up to a removal for everyone.</div>
+      <div><b>Someone on an older app taps Remove</b>The server treats it as Remove for me, so Priya's tag is safe.</div>
+      <div><b>Arjun acts on a tag Priya already removed</b>He sees a neutral "Already removed" message, not a success.</div>
+    </div>
+  </section>
+
+  <p class="uf-foot">Public tags keep today's rules: removing one is shared and notifies roles. System tags stay read-only. Names, dates and descriptions are sample content. Based on the proposal "Private Tags Visible to All", 26 Nov 2026.</p>
+</div>
+
+<script>
+{
+const POINT = '<svg class="tg__p" viewBox="0 0 13.9265 28" fill="none" aria-hidden="true"><path d="M3.53516 0C4.89997 0 6.17126 0.695706 6.90625 1.8457L13.2969 11.8457C14.1363 13.1591 14.1363 14.8409 13.2969 16.1543L6.90625 26.1543C6.17126 27.3043 4.89997 28 3.53516 28H0V0H3.53516Z" fill="currentColor"/></svg>';
+const sv = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.9}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  back: sv('<path d="M19 12H5M11 18l-6-6 6-6"/>', 2.2),
+  more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>',
+  plus: sv('<path d="M12 5v14M5 12h14"/>', 2.6),
+  fab: sv('<circle cx="12" cy="12" r="9.2"/><path d="M12 7.6v8.8M7.6 12h8.8"/>', 1.8),
+  search: sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/>', 2.2),
+  filter: sv('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>', 2),
+  hist: sv('<path d="M3.2 12a8.8 8.8 0 1 0 2.6-6.2M3.2 5v4h4"/><path d="M12 8v4.4l3 1.8"/>', 2),
+  x: sv('<path d="M18 6 6 18M6 6l12 12"/>', 2),
+  x2: sv('<path d="M18 6 6 18M6 6l12 12"/>', 2.6),
+  tick: '<svg class="pchip__tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  minus: sv('<circle cx="12" cy="12" r="9.2"/><path d="M7.6 12h8.8"/>'),
+  edit: sv('<path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>'),
+  type: sv('<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2A2 2 0 0 1 2.8 12V4.8A2 2 0 0 1 4.8 2.8H12a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor" stroke="none"/>', 1.8),
+  clock: sv('<circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3 1.8"/>', 1.8),
+  cal: sv('<rect x="3.4" y="4.8" width="17.2" height="15.8" rx="2.4"/><path d="M8 3.2v3.2M16 3.2v3.2M3.4 9.8h17.2"/>', 1.8),
+  who: sv('<circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="10" r="3"/><path d="M6.4 18.4a6 6 0 0 1 11.2 0"/>', 1.8),
+  cube: sv('<path d="m12 2.8 8 4.4v9.6l-8 4.4-8-4.4V7.2Z"/><path d="m4 7.2 8 4.4 8-4.4M12 11.6V21"/>', 1.8),
+  mosaic: sv('<rect x="3.4" y="3.4" width="7" height="10.4" rx="1.4"/><rect x="13.6" y="3.4" width="7" height="6" rx="1.4"/><rect x="3.4" y="16.6" width="7" height="4" rx="1.4"/><rect x="13.6" y="12.4" width="7" height="8.2" rx="1.4"/>', 1.8),
+  chev: sv('<path d="m9.5 5.5 7 6.5-7 6.5"/>', 2),
+  chevDown: sv('<path d="m6 9.5 6 6 6-6"/>', 2),
+  desc: sv('<rect x="3.5" y="3.5" width="17" height="17" rx="2.4"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5"/>', 1.8),
+  lock: sv('<rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>', 1.6),
+  arrow: sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 2)
+};
+
+/* ---------- chips: the prototype's three shapes ---------- */
+const chip = (label, kind, prio, cls) =>
+  `<span class="tg tg--${kind} tg--${prio}${cls ? ' ' + cls : ''}"><span class="tg__b">${label}</span>${kind === 'pub' ? '' : POINT}</span>`;
+const FW = k => chip('Feeding Watch', k, 'high', 'uf-focus');
+const PUB = chip('Aggressive', 'pub', 'critical') + chip('Special Diet', 'pub', 'high');
+const PUB2 = chip('Elderly', 'pub', 'normal');
+
+/* ---------- screen parts ---------- */
+const head = chips => `<div class="photo"><div class="photo__img tigerbg"></div><div class="photo__tint"></div><div class="photo__scrim"></div>
+  <div class="photo__nav"><button class="iconbtn">${I.back}</button><button class="iconbtn">${I.more}</button></div>
+  <div class="photo__body"><h2 class="name">Shera</h2><p class="latin">Panthera tigris tigris</p>
+  <div class="facts"><span><b>Sex</b> Male</span><span><b>Age</b> 4y</span><span><b>Enclosure</b> LR07</span><span><b>AID</b> 12345678</span></div></div>
+  <div class="headtags">${chips}<button class="addtag">${I.plus}</button></div></div>`;
+
+const list = (mine, theirs) => `<div class="sheetless">
+  <nav class="tabs"><button class="tab is-active">Tags</button><button class="tab">Medical</button><button class="tab">Enclosures</button></nav>
+  <div class="srow"><div class="sfield">${I.search}<input placeholder="Search Tags" readonly tabindex="-1"></div><button class="sicon">${I.filter}</button><button class="sicon">${I.hist}</button></div>
+  <div class="subtabs"><button class="subtab">Public Tags</button><button class="subtab is-active">Private Tags</button></div>
+  <section class="block"><h3 class="sect">My Tags</h3><div class="tgrow">${mine || '<p class="empty">You have no private tags on Shera.</p>'}</div>
+  <h3 class="sect sect--rule">Tags by Others</h3><div class="tgrow">${theirs || '<p class="empty">No one else has shared a tag on Shera.</p>'}</div></section></div>`;
+
+const fab = `<button class="fab">${I.fab}</button>`;
+const scrim = '<div class="scrim is-open"></div>';
+const toast = (t, b, nw) => `<div class="toast is-open${nw ? ' uf-new' : ''}"><span>${t}</span>${b ? `<button>${b}</button>` : ''}</div>`;
+const dev = (inner, over) => `<div class="uf-dev"><div class="screen"><div class="scroll">${inner}</div>${over || ''}</div></div>`;
+
+/* Feeding Watch's Tag Details sheet, as each role sees it */
+function details(role) {
+  const owner = role === 'owner';
+  const row = (ic, k, v, tail) => `<div class="td__r">${ic}<span class="td__k">${k}</span><span class="td__v">${v}</span>${tail || ''}</div>`;
+  const rm = (lbl, nw) => `<button class="uf-act${nw ? ' uf-new' : ''}">${I.minus}${lbl}</button>`;
+  const acts = owner
+    ? `<button class="td__act">${I.edit}</button>${rm('Remove for everyone', true)}`
+    : role === 'mod' ? rm('Remove for me', true) + rm('Remove for everyone', true)
+    : rm('Remove for me', true);
+  return `<div class="sheet td tg--high is-open">
+    <div class="td__head"><h2>Feeding Watch</h2><button class="et__x">${I.x}</button></div>
+    <div class="td__body"><div class="td__card"><div class="td__rows">
+      ${row(I.type, 'Tag Type:', 'Private', owner ? `<button class="td__chev">${I.chevDown}</button>` : '')}
+      ${row(I.clock, 'Tag Deadline:', '—')}
+      ${row(I.cal, 'Added On:', '30 November 2026')}
+      ${row(I.who, 'Added by:', owner ? 'You' : 'Priya R.')}
+      ${row(I.cube, 'Added to Entity:', 'AID12345678')}
+      <button class="td__link">${I.mosaic}6 Tagged Entities${I.chev}</button></div>
+      <div class="td__desc"><div class="td__r">${I.desc}<span class="td__k">Description:</span></div>
+      <p class="td__desctext">Check how much Shera eats at the evening feed and note any leftovers.</p></div>
+      <div class="td__acts">${acts}</div></div></div></div>`;
+}
+
+const dialog = (t, d, btn) => `<div class="dlgwrap"><div class="dlg">
+  <div class="dlg__badge"><svg viewBox="0 0 72 72" fill="none"><circle cx="35.5" cy="35.5" r="35.5" fill="#FFD3D3"/><rect x="22" y="34" width="29" height="4" rx="2" fill="#E93353"/></svg></div>
+  <h2 class="dlg__t">${t}</h2><p class="dlg__d uf-new">${d}</p>
+  <div class="dlg__acts"><button class="dlg__btn dlg__btn--ghost">Cancel</button><button class="dlg__btn dlg__btn--del uf-wide">${btn}</button></div></div></div>`;
+
+function addSheet() {
+  const mine = ['Feeding Watch', 'Weekend Check', 'Weigh-in Reminder'].map((l, i) =>
+    `<button class="pchip${i === 0 ? ' is-on' : ''}">${I.tick}${l}</button>`).join('');
+  return `<div class="sheet is-open">
+    <div class="sheet__grip"></div>
+    <div class="sheet__head"><h2>Add Tags to Shera</h2><button class="sheet__close">${I.x2}</button></div>
+    <div class="subtabs"><button class="subtab">Public Tags</button><button class="subtab is-active">Private Tags</button></div>
+    <div class="search">${I.search}<input placeholder="Search tags" readonly tabindex="-1"></div>
+    <div class="sheet__body"><div class="group"><p class="group__label">My private tags</p><div class="pool">${mine}</div></div></div>
+    <div class="cblock"><p class="cblock__h">Selected Tag</p>
+      <div class="cblock__chip">${chip('Feeding Watch', 'priv', 'high')}</div>
+      <p class="cblock__h">Switch Priority</p>
+      <div class="cblock__prios"><button class="ap" data-ap="normal">Low</button><button class="ap is-on" data-ap="high">Moderate</button><button class="ap" data-ap="critical">High</button></div>
+      <div class="cblock__swrow"><p class="cblock__h">Make this tag visible to all</p><button class="sw is-on"></button></div></div>
+    <div class="sheet__foot"><button class="cta">Add tag</button></div></div>`;
+}
+
+function history() {
+  const ev = (time, by, act, rm) => `<div class="hs__ev${rm ? ' hs__ev--rm' : ''}"><span class="hs__time">${time}</span><span class="hs__dot"></span>
+    <div class="hs__body">${chip('Feeding Watch', 'priv', 'high')}<p class="hs__who"><b>Private Tag</b> ${act} by <b>${by}</b></p></div></div>`;
+  return `<div class="hs is-open">
+    <div class="hs__head"><button class="hs__back">${I.back}</button><h2>Tags History</h2></div>
+    <div class="hs__cardwrap"><div class="hs__card"><div class="hs__thumb tigerbg"><span class="hs__badge hs__badge--sex">M</span></div>
+      <div class="hs__facts"><p class="hs__aaid">AAID : 12345678</p><div class="hs__rows">
+      <div class="hs__row"><span class="hs__k">Name</span><span class="hs__v">Shera</span></div>
+      <div class="hs__row"><span class="hs__k">Species</span><span class="hs__v">Bengal Tiger</span></div>
+      <div class="hs__row"><span class="hs__k">Encl</span><span class="hs__v">LR07</span></div></div></div></div></div>
+    <div class="hs__feed"><div class="hs__list"><div class="hs__rail"></div><p class="hs__date">Today</p>
+      <div class="uf-new">${ev('16:05', 'Rajesh K. (moderator)', 'Removed', true)}</div>
+      ${ev('09:10', 'Priya R.', 'Added')}</div></div></div>`;
+}
+
+/* the private lists, per person */
+const TAIL = k => chip('Tail Injury', k, 'critical');
+const LATE = k => chip('Feeds Late', k, 'high');
+const PHOTO = k => chip('Needs Photo ID', k, 'normal');
+
+/* ---------- the lanes ---------- */
+const S = (screen, who, title, text, nw) => ({ screen, who, title, text, nw });
+const L = {
+  add: [
+    S(dev(head(PUB + PUB2) + list(TAIL('priv'), LATE('others') + PHOTO('others')), fab), 'PR', 'Opens Shera, Private Tags', 'Priya taps the add button on the Private Tags tab.'),
+    S(dev(head(PUB + PUB2), scrim + addSheet()), 'PR', 'Picks one of her own private tags', 'Only Priya\'s own private tags are listed. She sets the priority and switches on "Make this tag visible to all".'),
+    S(dev(head(PUB + FW('priv') + PUB2) + list(FW('priv') + TAIL('priv'), LATE('others') + PHOTO('others')), toast('Feeding Watch added to Shera', 'Undo')), 'PR', 'Tag is on Shera', 'It shows in the banner and under My Tags. Everyone with access to the site can now see it.')
+  ],
+  see: [
+    S(dev(head(PUB + FW('priv') + PUB2) + list(FW('priv') + TAIL('priv'), LATE('others') + PHOTO('others'))), 'PR', 'Priya, owner', 'Under My Tags. She can edit it, switch visibility, and remove it for everyone.'),
+    S(dev(head(PUB + FW('others') + PUB2) + list(LATE('priv'), TAIL('others') + FW('others') + PHOTO('others'))), 'AM', 'Arjun and Meera, viewers', 'Under Tags by Others. They cannot edit it. They can only remove it for themselves.'),
+    S(dev(head(PUB + FW('others') + PUB2) + list('', TAIL('others') + FW('others') + LATE('others') + PHOTO('others'))), 'RK', 'Rajesh, moderator', 'Sees it like any viewer. He also holds the permission to remove it for everyone.'),
+    S(`<div class="uf-dev"><div class="uf-blank">${I.lock}<b>Shera is not on Kavya's sites</b>Kavya never sees Shera, so never sees the tag. No change from today.</div></div>`, 'KV', 'Kavya, no access', 'Not an app screen: there is nothing to show her.')
+  ],
+  me: [
+    S(dev(head(PUB + FW('others') + PUB2) + list(LATE('priv'), TAIL('others') + FW('others') + PHOTO('others')), scrim + details('viewer')), 'AM', 'Opens the tag', 'No edit button: it is Priya\'s tag. The minus button now says Remove for me.', true),
+    S(dev(head(PUB + FW('others') + PUB2) + list(LATE('priv'), TAIL('others') + FW('others') + PHOTO('others')), dialog('Remove this tag for you?', 'Others will still see it. You won\'t see it on this animal again.', 'Remove for me')), 'AM', 'Confirms', 'The message says plainly that it is only for him, and final.', true),
+    S(dev(head(PUB + PUB2) + list(LATE('priv'), TAIL('others') + PHOTO('others')), toast('Removed for you', 'Undo · 10s', true)), 'AM', 'Gone for Arjun only', 'Undo stays on the toast for 10 seconds. After that he has no way to bring it back.', true),
+    S(dev(head(PUB + FW('others') + PUB2) + list(PHOTO('priv'), TAIL('others') + FW('others') + LATE('others'))), 'MS', 'Meera\'s screen, unchanged', 'Meera, Priya and Rajesh still see Feeding Watch. Priya is not notified.')
+  ],
+  owner: [
+    S(dev(head(PUB + FW('priv') + PUB2) + list(FW('priv') + TAIL('priv'), LATE('others') + PHOTO('others')), scrim + details('owner')), 'PR', 'Opens her tag', 'She has the edit button, the visibility control under Tag Type, and Remove for everyone.', true),
+    S(dev(head(PUB + FW('priv') + PUB2) + list(FW('priv') + TAIL('priv'), LATE('others') + PHOTO('others')), dialog('Remove for everyone?', 'Removes this tag from this animal for everyone who can see it.', 'Remove for everyone')), 'PR', 'Confirms', 'The message now says it affects everyone.', true),
+    S(dev(head(PUB + PUB2) + list(TAIL('priv'), LATE('others') + PHOTO('others')), toast('Removed from Shera for everyone')), 'PR', 'Gone from Shera for all', 'Written to history. The tag stays in Priya\'s list for other animals.'),
+    S(dev(head(PUB + PUB2) + list(PHOTO('priv'), TAIL('others') + LATE('others'))), 'MS', 'Meera\'s screen', 'Arjun, Meera and Rajesh lose it too. If Priya adds it again later, it shows for all of them, Arjun included.')
+  ],
+  mod: [
+    S(dev(head(PUB + FW('others') + PUB2) + list('', TAIL('others') + FW('others') + LATE('others') + PHOTO('others')), scrim + details('mod')), 'RK', 'Opens the tag', 'As a moderator he sees both choices.', true),
+    S(dev(head(PUB + FW('others') + PUB2) + list('', TAIL('others') + FW('others') + LATE('others') + PHOTO('others')), dialog('Remove Priya R.\'s tag for everyone?', 'It comes off Shera for everyone who can see it. Priya R. will be told.', 'Remove for everyone')), 'RK', 'Confirms', 'The message names the owner and says she will be told.', true),
+    S(dev(head(PUB + PUB2) + list(TAIL('priv'), LATE('others') + PHOTO('others')), '<div class="uf-push uf-new"><i>A</i><div><small>Antz · now</small><p>Rajesh K. removed your tag <b>Feeding Watch</b> from Shera.</p></div></div>'), 'PR', 'Priya is notified', 'The tag is gone for everyone, and Priya gets a notification.', true),
+    S(dev(head(PUB + PUB2), history()), 'PR', 'History names the moderator', 'Tags History records who removed it.', true)
+  ]
+};
+
+const AV = { PR: 'o', AM: 'v', MS: 'v', RK: 'm', KV: 'd' };
+const arrow = `<div class="uf-arrow" aria-hidden="true">${I.arrow}</div>`;
+document.querySelectorAll('[data-lane]').forEach(row => {
+  const lane = row.dataset.lane;
+  row.innerHTML = L[lane].map((s, i) => (i ? (lane === 'see' ? '<div class="uf-or" aria-hidden="true"></div>' : arrow) : '') +
+    `<figure class="uf-step" style="margin:0">${s.screen}<figcaption class="uf-cap"><span class="uf-who"><span class="uf-av uf-av--${AV[s.who]}">${s.who}</span>${lane === 'see' ? 'View ' + (i + 1) : 'Step ' + (i + 1)}</span><b>${s.title}${s.nw ? '<span class="uf-tagnew">New</span>' : ''}</b>${s.text}</figcaption></figure>`
+  ).join('');
+});
+}
+</script>
