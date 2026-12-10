@@ -316,9 +316,10 @@ button.tg:active{transform:scale(.96);}
   overflow:hidden;
   display:flex;flex-direction:column;max-height:88%;
   transform:translateY(102%);transition:transform .28s cubic-bezier(.22,.8,.3,1);
-  box-shadow:0 -14px 40px rgba(14,24,18,.16);
 }
-.sheet.is-open{transform:translateY(0);}
+/* only an open sheet casts a shadow: a closed one sits just below the edge, and its
+   shadow reached back up into the screen, darker with every sheet added */
+.sheet.is-open{transform:translateY(0);box-shadow:0 -14px 40px rgba(14,24,18,.16);}
 .sheet__grip{width:36px;height:4px;border-radius:99px;background:var(--app-line);margin:8px auto 0;flex:none;}
 .sheet__head{display:flex;align-items:center;gap:10px;padding:12px 16px 12px;flex:none;}
 .sheet__head h2{font-size:16.5px;font-weight:700;margin:0;letter-spacing:-.012em;}
@@ -806,6 +807,259 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
 .cuts dd{margin:1px 0 0;font-size:13px;color:var(--ink-2);line-height:1.5;}
 .cuts dt s{color:var(--ink-3);text-decoration-thickness:1px;}
 
+
+/* =====================================================================
+   The rest of the Tag Module (Figma section 1994:32828)
+   My Tags Hub, Tag Entity List, Tags Master and the sheets they open.
+   These are screens, like History: each replaces the view and has a back arrow.
+   They sit at the FAB's level and later in the DOM, so they cover the animal page
+   but stay under the scrim and every sheet.
+   ===================================================================== */
+.mscreen{
+  position:absolute;inset:0;z-index:4;background:#fff;
+  display:flex;flex-direction:column;
+  transform:translateX(100%);visibility:hidden;
+  transition:transform .3s cubic-bezier(.22,.8,.3,1),visibility 0s .3s;
+}
+.mscreen.is-open{transform:translateX(0);visibility:visible;transition:transform .3s cubic-bezier(.22,.8,.3,1),visibility 0s;}
+.ms__scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+.mempty{margin:0;padding:28px 12px;text-align:center;font-size:13.5px;line-height:1.5;color:#7A8684;width:100%;}
+
+/* the animal page's overflow menu: the way into the module from inside the device */
+.popmenu{
+  position:absolute;top:52px;right:14px;z-index:3;min-width:176px;padding:6px;
+  background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(10,20,14,.28);
+  display:none;flex-direction:column;
+}
+.popmenu.is-open{display:flex;}
+.popmenu button{
+  display:flex;align-items:center;gap:10px;padding:11px 10px;border-radius:8px;text-align:left;
+  font-size:14px;font-weight:500;color:#1F515B;
+}
+.popmenu button svg{width:20px;height:20px;flex:none;color:var(--md-on-surface-variant);}
+.popmenu button:active{background:var(--md-bg);}
+
+/* ---------- My Tags Hub (1994:33573, 1994:33751) ---------- */
+.hub__types{flex:none;display:flex;gap:8px;padding:16px 16px 4px;overflow-x:auto;scrollbar-width:none;}
+.hub__types::-webkit-scrollbar{display:none;}
+.hub__types[hidden]{display:none;}
+.typechip{
+  flex:none;padding:5px 12px;border-radius:90px;background:var(--md-bg);
+  font-size:14px;font-weight:400;color:#000;white-space:nowrap;
+}
+.typechip.is-on{background:#839D8D;color:#fff;font-weight:500;}
+.hub__body{padding:12px 16px 96px;}
+.hub__group{margin-bottom:18px;}
+.hub__cat{
+  display:flex;align-items:center;gap:8px;margin:0 0 12px;
+  font-size:14px;font-weight:500;color:#1F515B;
+}
+.hub__cat::after{content:"";flex:1;height:1px;background:var(--md-outline-variant);}
+.hub__chips{gap:12px 10px;}
+/* same position and size as the animal page's button, one level up so it floats
+   over its own screen */
+.mfab{z-index:2;}
+.mfab[hidden]{display:none;}
+
+/* ---------- Tag Entity List (1994:33475, 1994:33398) ---------- */
+.el{background:var(--md-bg);}
+.el__head{flex:none;background:#1F515B;color:#fff;padding:0 16px 16px;}
+.el__bar{display:flex;align-items:center;min-height:64px;margin-left:-12px;}
+.el__back{width:48px;height:48px;padding:0;flex:none;display:grid;place-items:center;color:#fff;}
+.el__back svg{display:block;width:24px;height:24px;}
+.el__bar h2{margin:0;font-size:24px;font-weight:500;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.el__switch{display:flex;justify-content:center;gap:28px;background:rgba(0,0,0,.36);border-radius:8px;padding:0 16px;}
+.el__cell{
+  position:relative;width:90px;height:96px;padding:0 0 6px;color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+}
+.el__cell b{font-size:36px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;}
+.el__cell svg{display:block;width:34px;height:34px;}
+.el__cell span{font-size:14px;font-weight:500;letter-spacing:.1px;}
+.el__cell.is-on::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:5px;
+  background:var(--app-green);border-radius:6px 6px 0 0;
+}
+.el__pane{flex:1;min-height:0;display:flex;flex-direction:column;}
+.el__pane[hidden],.el__info[hidden]{display:none;}
+.el__tabs{flex:none;display:flex;gap:4px;background:#fff;padding:0 16px;border-bottom:1px solid var(--md-outline-variant);overflow-x:auto;scrollbar-width:none;}
+.el__tabs::-webkit-scrollbar{display:none;}
+.el__tab{
+  flex:1 0 auto;min-width:72px;padding:14px 10px 12px;font-size:14px;font-weight:500;letter-spacing:.1px;
+  color:var(--md-on-surface-variant);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;
+}
+.el__tab.is-active{color:#006D35;border-bottom-color:#006D35;font-weight:600;}
+.el__search{flex:none;display:flex;gap:8px;align-items:center;padding:16px 16px 8px;}
+.el__search .hs__field{padding:13px 12px;border-radius:6px;background:rgba(0,0,0,.06);}
+.el__search .hs__filter{padding:15px;border-radius:6px;background:rgba(0,0,0,.06);}
+.el__list{padding:8px 16px 24px;display:flex;flex-direction:column;gap:12px;}
+.el__card{
+  display:flex;gap:8px;align-items:center;width:100%;min-height:120px;padding:8px;text-align:left;
+  background:#fff;border-radius:8px;flex:none;
+}
+.el__card:active{background:#F7FAF8;}
+.el__card .hs__k{width:50px;}
+.el__card .hs__v{font-size:12px;}
+.el__card .hs__facts{gap:5px;}
+/* only the tiger has a photograph; other species get a plain tile, not her picture */
+.el__tile{
+  flex:none;width:104px;height:104px;border-radius:8px;position:relative;overflow:hidden;
+  display:grid;place-items:center;background:var(--md-surface-variant);color:#839D8D;
+}
+.el__tile svg{width:38px;height:38px;}
+.el__card--plain{min-height:72px;padding:12px;gap:12px;}
+.el__ico{
+  flex:none;width:48px;height:48px;border-radius:8px;display:grid;place-items:center;
+  background:var(--md-bg);color:#1F515B;
+}
+.el__ico svg{width:24px;height:24px;}
+.el__pname{margin:0;font-size:14px;font-weight:600;color:var(--md-on-surface-variant);}
+.el__psub{margin:3px 0 0;font-size:12px;color:#7A8684;}
+.el__ptype{
+  margin-left:auto;flex:none;font-size:10px;font-weight:500;color:#1F515B;
+  background:var(--md-bg);border-radius:6px;padding:4px 6px;
+}
+.el__info{padding:16px;display:flex;flex-direction:column;gap:12px;background:#fff;}
+.el__infocard{background:var(--md-bg);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:14px;}
+.el__infocard .td__k{width:auto;flex:1;white-space:nowrap;}
+.el__infocard .td__v{flex:none;max-width:58%;}
+.el__infocard .td__link{align-self:flex-end;font-size:16px;}
+.el__infocard .td__share{padding:0;}
+.el__desc h3{margin:0 0 8px;font-size:14px;font-weight:400;color:#839D8D;}
+.el__desc p{margin:0;font-size:16px;line-height:1.3;color:#1F515B;}
+
+/* ---------- Roles Notified (1994:34695) ---------- */
+.rs__head{flex:none;display:flex;align-items:center;gap:8px;padding:22px 16px 8px;}
+.rs__head h2{flex:1;margin:0;font-size:20px;font-weight:500;color:#1F515B;letter-spacing:0;}
+.rs__head .et__x{color:#1F515B;}
+.rs__search{flex:none;padding:8px 16px 12px;}
+.rs__search .hs__field{padding:11px 12px;border-radius:8px;}
+.rs__search .hs__field input{font-size:14px;}
+.rs__count{
+  flex:none;margin:0;padding:10px 16px;background:var(--md-bg);
+  border-block:1px solid var(--app-line);font-size:14px;color:var(--md-on-surface-variant);
+}
+.rs__list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 20px;display:flex;flex-direction:column;gap:4px;min-height:160px;}
+.rs__row{flex:none;display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 12px;background:#E8F4F2;border-radius:8px;}
+.rs__av{
+  flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
+  background:#1F515B;color:#fff;font-size:15px;font-weight:600;letter-spacing:.02em;
+}
+.rs__name{font-size:16px;font-weight:500;color:var(--md-on-surface-variant);}
+
+/* ---------- Tags Master (1994:32872, 1994:33030) ---------- */
+.ms__switch{flex:none;display:flex;gap:12px;padding:12px 12px 4px;border-top:6px solid var(--md-bg);}
+.ms__switch button{
+  flex:1;height:40px;border-radius:4px;background:#E8F4F2;color:#1F515B;font-size:14px;font-weight:500;letter-spacing:.1px;
+}
+.ms__switch button.is-on{background:var(--app-green);color:#fff;font-weight:600;}
+.ms__pane{flex:1;min-height:0;display:flex;flex-direction:column;}
+.ms__pane[hidden]{display:none;}
+.ms__cattabs{flex:none;display:flex;gap:4px;padding:6px 16px 0;border-bottom:1px solid var(--md-outline-variant);overflow-x:auto;scrollbar-width:none;}
+.ms__cattabs::-webkit-scrollbar{display:none;}
+.ms__cattab{
+  flex:none;padding:12px 12px 10px;font-size:14px;font-weight:400;color:var(--md-on-surface-variant);
+  border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;
+}
+.ms__cattab.is-active{color:var(--app-green);border-bottom-color:var(--app-green);font-weight:500;}
+.ms__taglist{padding:8px 16px 96px;}
+.ms__catwrap{background:var(--md-bg);padding:12px 12px 96px;}
+.ms__catcard{background:#fff;border-radius:8px;padding:16px;}
+.ms__cath{display:flex;align-items:center;gap:6px;margin:0 0 14px;font-size:16px;font-weight:500;color:var(--md-on-surface-variant);}
+.ms__cath svg{width:24px;height:24px;flex:none;}
+.ms__catlist{display:flex;flex-direction:column;gap:12px;}
+.ms__catrow{
+  display:flex;align-items:center;gap:8px;width:100%;min-height:54px;padding:8px 12px 8px 16px;text-align:left;
+  border:1px solid var(--md-outline-variant);border-radius:4px;background:#fff;
+  font-size:14px;font-weight:500;color:var(--md-on-surface-variant);letter-spacing:.1px;
+}
+.ms__catrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ms__catrow svg{flex:none;width:22px;height:22px;}
+.ms__catrow:active{background:var(--md-bg);}
+/* the + opens two labelled actions. Figma's are bare icons; a label costs nothing
+   and the redesign's own complaint about the old speed-dial was unlabelled buttons */
+.dial{
+  position:absolute;right:16px;bottom:88px;z-index:2;display:none;
+  flex-direction:column;align-items:flex-end;gap:12px;
+}
+.dial.is-open{display:flex;}
+.dial__act{display:flex;align-items:center;gap:10px;animation:pop .2s cubic-bezier(.2,.9,.3,1.2);}
+.dial__lbl{
+  background:#14201B;color:#fff;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:600;
+  box-shadow:0 4px 12px rgba(10,20,14,.2);
+}
+.dial__ico{
+  width:56px;height:56px;border-radius:16px;display:grid;place-items:center;
+  background:#DFF5EA;color:#1F515B;box-shadow:0 4px 4px rgba(0,0,0,.15);
+}
+.dial__ico svg{width:28px;height:28px;}
+.mfab.is-open svg{transform:rotate(45deg);}
+.mfab svg{transition:transform .18s ease;}
+
+/* ---------- Category Details (1994:33216, 1994:33199) ---------- */
+.cd__body{padding:16px;}
+.cd__card{border:1px solid #CFE6F2;border-radius:8px;overflow:hidden;background:#fff;}
+.cd__top{background:#DCF1FB;padding:16px;}
+.cd__card--gen{border-color:var(--md-outline-variant);}
+.cd__card--gen .cd__top{background:var(--md-surface-variant);}
+.cd__name{margin:0;font-size:20px;font-weight:500;color:var(--md-on-surface-variant);overflow-wrap:anywhere;}
+.cd__by{display:flex;align-items:center;gap:5px;margin:8px 0 0;font-size:14px;color:#839D8D;}
+.cd__by svg{width:15px;height:15px;flex:none;}
+.cd__by b{font-weight:600;color:#1F515B;}
+.cd__stats{display:flex;justify-content:space-around;padding:24px 16px 28px;}
+.cd__stat{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;}
+.cd__num{font-size:36px;font-weight:600;line-height:1.05;color:#00AFD6;font-variant-numeric:tabular-nums;}
+.cd__stat span{font-size:14px;font-weight:500;line-height:1.2;color:var(--md-on-surface-variant);}
+.cd__foot{background:var(--md-bg);}
+.cd__foot[hidden]{display:none;}
+.cd__edit{background:#fff;border:1px solid var(--md-outline-variant);color:var(--md-on-surface-variant);}
+.cd__del{background:#E93353;color:#fff;}
+
+/* ---------- sheets that open over another screen or sheet ----------
+   Create/Edit Category and Select Entity can be raised from the Create New Tag
+   screen, which is itself above the ordinary sheets, so they get their own level
+   and their own scrim. */
+.scrim--top{z-index:7;}
+.sheet--top{z-index:8;}
+.ns__body{padding:20px 16px 12px;}
+.ns__foot{background:var(--md-bg);}
+/* outlined field with the label sitting in the border (1994:32859) */
+.ofld{position:relative;display:block;border:1px solid var(--app-green);border-radius:8px;}
+.ofld__l{
+  position:absolute;top:-8px;left:12px;padding:0 4px;background:#fff;
+  font-size:12px;line-height:16px;color:var(--app-green);
+}
+.ofld input{
+  width:100%;border:0;background:none;outline:none;padding:15px 16px;
+  font:inherit;font-size:16px;color:#000;
+}
+.ns__body .cs__err{margin:10px 2px 0;}
+
+/* ---------- Select Entity (1994:33335) ---------- */
+.es__bar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:16px 16px 6px;}
+.es__bar span{font-size:14px;font-weight:600;color:var(--md-on-surface-variant);}
+.es__all{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#1F515B;padding:4px 0;}
+.es__all svg{width:20px;height:20px;}
+.es__list{flex:1;overflow-y:auto;padding:6px 16px 16px;display:flex;flex-direction:column;gap:12px;}
+.es__row{
+  flex:none;display:flex;align-items:center;gap:8px;width:100%;min-height:54px;padding:8px 16px;text-align:left;
+  border:1px solid var(--md-outline-variant);border-radius:4px;background:#fff;
+  font-size:14px;font-weight:500;color:var(--md-on-surface-variant);letter-spacing:.1px;
+}
+.es__row span:first-child{flex:1;}
+.es__row.is-on{border-color:var(--app-green);color:var(--app-green);}
+.es__row.is-on .flt__box{background:var(--app-green);box-shadow:none;color:#fff;}
+.es__foot{flex:none;background:var(--md-bg);padding:20px 16px calc(20px + env(safe-area-inset-bottom));}
+.es__done{border-radius:8px;height:40px;padding:6px 16px;font-size:16px;font-weight:500;}
+
+/* the Entity Type field on Create New Tag: a field that opens the sheet above */
+button.fld--pick{
+  display:block;text-align:left;cursor:pointer;padding-right:36px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7A72' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat:no-repeat;background-position:right 11px center;background-size:18px 18px;
+}
+button.fld--pick.is-empty{color:var(--app-ink-3);}
+
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms !important;transition-duration:.001ms !important;}
 }
@@ -829,8 +1083,12 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
             <div class="photo__tint"></div>
             <div class="photo__scrim"></div>
             <div class="photo__nav">
-              <button class="iconbtn" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
-              <button class="iconbtn" aria-label="More options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button>
+              <button class="iconbtn" id="animalBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+              <button class="iconbtn" id="moreBtn" aria-label="More options" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button>
+            </div>
+            <div class="popmenu" id="moreMenu" role="menu">
+              <button role="menuitem" data-go="hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2A2 2 0 0 1 2.8 12V4.8A2 2 0 0 1 4.8 2.800H12a2 2 0 0 1 1.400.600l7.200 7.200a2 2 0 0 1 0 2.800Z"/><circle cx="7.6" cy="7.6" r="1.3"/></svg>My Tags Hub</button>
+              <button role="menuitem" data-go="master"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 15 8.5H9Z"/><circle cx="6.8" cy="16.2" r="3.3"/><rect x="14" y="13" width="6.6" height="6.6" rx="1"/></svg>Tags Master</button>
             </div>
             <div class="photo__body">
               <h2 class="name">Shera</h2>
@@ -881,6 +1139,95 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
         </div>
 
         <button class="fab" id="fab"></button>
+
+        <!-- ===== The rest of the Tag Module (Figma section 1994:32828) =====
+             Screens, not sheets: each replaces the view and has its own back arrow. -->
+        <div class="mscreen" id="hubScreen" data-screen="hub" role="region" aria-label="My Tags Hub">
+          <div class="hs__head">
+            <button class="hs__back" data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+            <h2>My Tags Hub</h2>
+          </div>
+          <div class="hs__search">
+            <div class="hs__field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+              <input id="hubSearch" type="text" placeholder="Search Tags" autocomplete="off" spellcheck="false">
+            </div>
+            <button class="hs__filter" id="hubFilt" aria-label="Filter tags" title="Filter tags"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
+          </div>
+          <div class="subtabs">
+            <button class="subtab" data-hubtab="public">Public Tags</button>
+            <button class="subtab" data-hubtab="private">Private Tags</button>
+          </div>
+          <div class="hub__types" id="hubTypes"></div>
+          <div class="ms__scroll hub__body" id="hubBody"></div>
+          <button class="fab mfab" id="hubFab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 7.6v8.8M7.6 12h8.8"/></svg></button>
+        </div>
+
+        <div class="mscreen el" id="elistScreen" data-screen="elist" role="region" aria-labelledby="elTitle">
+          <div class="el__head">
+            <div class="el__bar">
+              <button class="el__back" data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+              <h2 id="elTitle"></h2>
+            </div>
+            <div class="el__switch">
+              <button class="el__cell" data-elview="entities"><b id="elCount">0</b><span>Entities</span></button>
+              <button class="el__cell" data-elview="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg><span>Info</span></button>
+            </div>
+          </div>
+          <div class="el__pane" id="elEntities">
+            <div class="el__tabs" id="elTabs"></div>
+            <div class="el__search">
+              <div class="hs__field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+                <input id="elSearch" type="text" placeholder="Search" autocomplete="off" spellcheck="false">
+              </div>
+              <button class="hs__filter" id="elFilt" aria-label="Filter entities" title="Filter entities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
+            </div>
+            <div class="ms__scroll el__list" id="elBody"></div>
+          </div>
+          <div class="ms__scroll el__info" id="elInfo" hidden></div>
+        </div>
+
+        <div class="mscreen" id="masterScreen" data-screen="master" role="region" aria-label="Tags Master">
+          <div class="hs__head">
+            <button class="hs__back" data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+            <h2>Public Tags</h2>
+          </div>
+          <div class="ms__switch">
+            <button data-mview="tags">Tags</button>
+            <button data-mview="cats">Categories</button>
+          </div>
+          <div class="ms__pane" id="msTags">
+            <div class="ms__cattabs" id="msCatTabs"></div>
+            <div class="hs__search">
+              <div class="hs__field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+                <input id="msSearch" type="text" placeholder="Search Tags" autocomplete="off" spellcheck="false">
+              </div>
+              <button class="hs__filter" id="msFilt" aria-label="Filter tags" title="Filter tags"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
+            </div>
+            <div class="ms__scroll ms__taglist"><div class="tgrow hub__chips" id="msTagList"></div></div>
+          </div>
+          <div class="ms__pane" id="msCats" hidden>
+            <div class="hs__search">
+              <div class="hs__field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+                <input id="msCatSearch" type="text" placeholder="Search Categories" autocomplete="off" spellcheck="false">
+              </div>
+            </div>
+            <div class="ms__scroll ms__catwrap">
+              <div class="ms__catcard">
+                <p class="ms__cath"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 15 8.5H9Z"/><circle cx="6.8" cy="16.2" r="3.3"/><rect x="14" y="13" width="6.6" height="6.6" rx="1"/></svg>Categories</p>
+                <div class="ms__catlist" id="msCatList"></div>
+              </div>
+            </div>
+          </div>
+          <div class="dial" id="msDial">
+            <button class="dial__act" data-dial="cat"><span class="dial__lbl">New category</span><span class="dial__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 15 8.5H9Z"/><circle cx="6.8" cy="16.2" r="3.3"/><rect x="14" y="13" width="6.6" height="6.6" rx="1"/></svg></span></button>
+            <button class="dial__act" data-dial="tag"><span class="dial__lbl">New tag</span><span class="dial__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 4.5h6.2a1.8 1.8 0 0 1 1.3.5l1.9 1.9a1.8 1.8 0 0 1 0 2.6l-8.3 8.3a1.8 1.8 0 0 1-2.6 0l-1.3-1.3"/><circle cx="16.4" cy="8.4" r=".9" fill="currentColor"/><path d="M6.5 8v7M3 11.5h7"/></svg></span></button>
+          </div>
+          <button class="fab mfab" id="msFab" aria-label="Create" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 7.6v8.8M7.6 12h8.8"/></svg></button>
+        </div>
 
         <div class="scrim" id="scrim"></div>
 
@@ -997,6 +1344,33 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
           </div>
         </div>
 
+        <div class="sheet rs" id="rolesSheet" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
+          <div class="rs__head">
+            <h2 id="rsTitle">Roles Notified</h2>
+            <button class="et__x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="rs__search">
+            <div class="hs__field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+              <input id="rsSearch" type="text" placeholder="Search" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+          <p class="rs__count" id="rsCount"></p>
+          <div class="rs__list" id="rsList"></div>
+        </div>
+
+        <div class="sheet" id="catSheet" role="dialog" aria-modal="true" aria-label="Category Details">
+          <div class="et__head">
+            <h2>Category Details</h2>
+            <button class="et__x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="cd__body" id="cdBody"></div>
+          <div class="et__foot cd__foot" id="cdFoot">
+            <button class="et__btn cd__edit" id="cdEdit">Edit</button>
+            <button class="et__btn cd__del" id="cdDel">Delete</button>
+          </div>
+        </div>
+
         <div class="createscreen" id="createScreen" role="dialog" aria-label="Create New Tag" aria-modal="true">
           <div class="cs__head">
             <button class="cs__back" id="csBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
@@ -1012,12 +1386,11 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
             <section class="card">
               <p class="card__h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 15 8.5H9Z"/><circle cx="6.8" cy="16.2" r="3.3"/><rect x="14" y="13" width="6.6" height="6.6" rx="1"/></svg>Tag Category<span class="req">*</span><button class="card__add" id="csNewCat" aria-label="Create a new category"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></p>
               <select class="fld" id="csCat" required></select>
-              <input class="fld" id="csCatNew" type="text" placeholder="Name the new category" style="margin-top:9px" hidden>
             </section>
 
             <section class="card">
               <p class="card__h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2.8 8 4.4v9.6l-8 4.4-8-4.4V7.2Z"/><path d="m4 7.2 8 4.4 8-4.4M12 11.6V21"/></svg>Entity Type<span class="req">*</span></p>
-              <select class="fld" id="csEntity" required></select>
+              <button type="button" class="fld fld--pick is-empty" id="csEntityBtn" aria-haspopup="dialog">Choose Entity Type</button>
             </section>
 
             <section class="card">
@@ -1095,11 +1468,47 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
           <div class="hs__feed" id="hsFeed"></div>
         </div>
 
+        <!-- raised above the Create New Tag screen, which can open either of them -->
+        <div class="scrim scrim--top" id="scrim2"></div>
+
+        <div class="sheet sheet--top" id="nameSheet" role="dialog" aria-modal="true" aria-labelledby="nsTitle">
+          <div class="et__head">
+            <h2 id="nsTitle"></h2>
+            <button class="et__x" data-topclose aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="ns__body">
+            <label class="ofld">
+              <span class="ofld__l" id="nsLabel"></span>
+              <input id="nsInput" type="text" autocomplete="off" spellcheck="false" maxlength="40">
+            </label>
+            <p class="cs__err" id="nsErr"></p>
+          </div>
+          <div class="et__foot ns__foot">
+            <button class="et__btn et__btn--ghost" data-topclose>Cancel</button>
+            <button class="et__btn et__btn--fill" id="nsOk"></button>
+          </div>
+        </div>
+
+        <div class="sheet sheet--top" id="entitySheet" role="dialog" aria-modal="true" aria-label="Select Entity">
+          <div class="et__head">
+            <h2>Select Entity</h2>
+            <button class="et__x" data-topclose aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="es__bar">
+            <span id="esCount"></span>
+            <button class="es__all" id="esAll">Select All<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="7.5" y="7.5" width="9" height="9" rx="1"/><path d="M4 4h2M9 4h2M13 4h2M18 4h2M4 20h2M9 20h2M13 20h2M18 20h2M4 9v2M4 13v2M20 9v2M20 13v2"/></svg></button>
+          </div>
+          <div class="es__list" id="esList"></div>
+          <div class="es__foot">
+            <button class="cta es__done" id="esDone">Done</button>
+          </div>
+        </div>
+
         <div class="dlgwrap" id="confirmWrap" hidden>
           <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
             <div class="dlg__badge"><svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M35.5078 71.0156C55.1182 71.0156 71.0156 55.1182 71.0156 35.5078C71.0156 15.8974 55.1182 0 35.5078 0C15.8974 0 0 15.8974 0 35.5078C0 55.1182 15.8974 71.0156 35.5078 71.0156Z" fill="#FFD3D3"/><rect x="22" y="34" width="29" height="4" rx="2" fill="#E93353"/></svg></div>
             <h2 class="dlg__t" id="dlgTitle">Remove Tag?</h2>
-            <p class="dlg__d">Are you sure you want to remove this tag from this entity?</p>
+            <p class="dlg__d" id="dlgDesc">Are you sure you want to remove this tag from this entity?</p>
             <div class="dlg__acts">
               <button class="dlg__btn dlg__btn--ghost" id="dlgCancel">Cancel</button>
               <button class="dlg__btn dlg__btn--del" id="dlgRemove">Remove</button>
@@ -1130,6 +1539,16 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
       </div>
 
       <div class="rolebox">
+        <p class="ledger__head">Where you are</p>
+        <div class="roleseg" id="whereSeg">
+          <button data-where="animal" class="is-on">Animal page</button>
+          <button data-where="hub">My Tags Hub</button>
+          <button data-where="master">Tags Master</button>
+        </div>
+        <p class="ledger__note">The same three places are reachable inside the phone: the animal page&rsquo;s <b>&#8942;</b> menu opens the hub and Tags Master. Taps are only counted on the animal page, so browsing the module never moves the ledger.</p>
+      </div>
+
+      <div class="rolebox">
         <p class="ledger__head">You are signed in as</p>
         <div class="roleseg" id="roleSeg">
           <button data-role="keeper">Keeper</button>
@@ -1153,6 +1572,9 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
           <li><span>Tap the <b>+</b> on the banner, then tap one chip and commit. Public and private tags share one list; yours are badged. Undo lives in the toast.</span></li>
           <li><span>Search <b>coughing</b>. Instead of a permission error, you are offered the private tag you are allowed to create.</span></li>
           <li><span>Tap an applied chip to set priority &mdash; the step that used to sit in everyone&rsquo;s way. Watch the tag move up or down: every list runs High, Moderate, Low, then A&ndash;Z inside each.</span></li>
+          <li><span>Tap <b>&#8942;</b> on the photo and open <b>My Tags Hub</b>. Switch the type chips, then tap a tag to see every entity carrying it. Shera&rsquo;s row leads back to her page.</span></li>
+          <li><span>On a tag&rsquo;s <b>Info</b>, open <b>Roles Notified</b>. The same list opens from Tag Details on the animal page.</span></li>
+          <li><span>Switch to <b>Admin</b>, open <b>Tags Master</b>, and use <b>+</b> to add a category or a tag. Delete a category and its tags move to General.</span></li>
         </ol>
       </div>
 
@@ -1181,20 +1603,55 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
     "Medication Due","Special Diet","Elderly","Nocturnal","Not Eating","Limping","Vaccination Due",
     "Quarantine","Pregnant","Weight Loss","Enrichment Due","Hand Reared","Under Observation","Dental Issue"];
   var MINE = ["Night Watch","Vet Follow-up","Photo Needed"];
-  /* PLACEHOLDERS - the real option lists are not in the Figma frame, which shows both
-     dropdowns collapsed. Replace with the actual Antz vocabularies. */
-  var CATEGORIES = ["Health","Behaviour","Diet & Feeding","Movement & Transfer","Administrative"];
-  var ENTITY_TYPES = ["Animal","Enclosure","Staff","Equipment","Feed Batch"];
-  var ROLES = ["Keeper","Veterinarian","Curator","Registrar","Admin"];
+  /* The lists Figma shows (1994:33030, 1994:33335, 1994:34695). "Asdfgh" in the
+     category frame is test junk and is left out. General is where a tag lands when
+     its category is deleted, so it can be neither renamed nor removed. */
+  var CATEGORIES = ["General","Health","Medical","Behaviour","Nutrition","Welfare","Environment",
+    "Enrichment","Transfer","Breeding","Compliance"];
+  var ENTITY_TYPES = ["Animal","Species","Enclosure","Section","Site"];
+  var ROLES = ["Site Manager","Super Admin","Pharmacists","Veterinarians","Nutritionists","Dietician",
+    "Keeper","Curator"];
   var CAT_OF = {
-    "Sick":"Health","Medication Due":"Health","Vaccination Due":"Health","Anaesthesia Due":"Health",
-    "Chronic Condition":"Health","Weight Loss":"Health","Dental Issue":"Health","Not Eating":"Health",
-    "Limping":"Health","Pregnant":"Health",
+    "Sick":"Health","Chronic Condition":"Health","Weight Loss":"Health","Limping":"Health",
+    "Medication Due":"Medical","Vaccination Due":"Medical","Anaesthesia Due":"Medical","Dental Issue":"Medical",
     "Aggressive":"Behaviour","Abnormal Behaviour":"Behaviour","Nocturnal":"Behaviour",
-    "Under Observation":"Behaviour","Enrichment Due":"Behaviour",
-    "Special Diet":"Diet & Feeding","Hand Reared":"Diet & Feeding",
-    "In Transit":"Movement & Transfer","Quarantine":"Movement & Transfer",
-    "Elderly":"Administrative"
+    "Not Eating":"Nutrition","Special Diet":"Nutrition",
+    "Under Observation":"Welfare","Hand Reared":"Welfare",
+    "Enrichment Due":"Enrichment",
+    "In Transit":"Transfer",
+    "Pregnant":"Breeding",
+    "Quarantine":"Compliance",
+    "Elderly":"General"
+  };
+  /* PLACEHOLDERS: public tags for the other entity types, so the hub's type chips
+     and Tags Master have something to show. [label, entity types, category] */
+  var ORG_OTHER = [
+    ["Endangered", ["Species"], "Compliance"],
+    ["Breeding Programme", ["Species"], "Breeding"],
+    ["Seasonal Breeder", ["Species"], "Breeding"],
+    ["Venomous", ["Species"], "Welfare"],
+    ["Needs Repair", ["Enclosure"], "Environment"],
+    ["Deep Clean Due", ["Enclosure"], "Environment"],
+    ["Heating Fault", ["Enclosure"], "Environment"],
+    ["Off Exhibit", ["Enclosure"], "General"],
+    ["Under Renovation", ["Section"], "Environment"],
+    ["Restricted Access", ["Section"], "Compliance"],
+    ["Audit Due", ["Site"], "Compliance"],
+    ["Flood Risk", ["Site"], "Environment"]
+  ];
+  /* a tag may belong to more than one type: quarantine is put on animals and on enclosures */
+  var TYPES_OF = { "Quarantine": ["Animal","Enclosure"] };
+  /* PLACEHOLDERS: who is told when one of these is applied */
+  var SEED_ROLES = {
+    "Sick": ["Veterinarians","Site Manager"],
+    "Medication Due": ["Veterinarians","Pharmacists"],
+    "Anaesthesia Due": ["Veterinarians","Pharmacists","Site Manager"],
+    "Aggressive": ["Site Manager","Keeper","Curator"],
+    "Special Diet": ["Nutritionists","Dietician"],
+    "Not Eating": ["Nutritionists","Keeper"],
+    "Quarantine": ["Veterinarians","Site Manager","Super Admin"],
+    "Heating Fault": ["Site Manager"],
+    "Audit Due": ["Super Admin","Site Manager"]
   };
   /* other people's private tags they chose to make visible */
   var THEIRS = [
@@ -1290,7 +1747,7 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   var ENTITY_AID = "AID12345678";     /* matches the AID in the banner */
 
   var DAY = 86400000;
-  var KEY = "antz-tagging-v3";   /* v2 used the older priority naming */
+  var KEY = "antz-tagging-v4";   /* v3 had single entity types and the placeholder categories */
   var OLD_COST = 4;               // taps per tag in the current Antz build
   var state, taps = 0, tagsAdded = 0, lastAction = null, toastTimer = null, activeTagId = null;
   var subtab = "public";        /* which half of the viewing list is showing */
@@ -1299,6 +1756,8 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   var newShared = false;        /* whether the selected private tag is visible to others */
   var addPriority = "normal";   /* Low, until the keeper says otherwise, in the same sheet */
   var csRolesPicked = [];       /* Roles to Notify on the create screen */
+  var csTypes = [];             /* Entity Type on the create screen: one or more */
+  var createFrom = "sheet";     /* sheet | hub | master - where Create New Tag was opened */
 
   function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
 
@@ -1310,17 +1769,28 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
         uses: SEED_USE[label] || 0,
         last: SEED_DAYS[label] != null ? now - SEED_DAYS[label] * DAY : 0,
         owner: null, shared: false,
-        category: CAT_OF[label] || null, entityType: "Animal", roles: [],
+        category: CAT_OF[label] || (scope === "org" ? "General" : null),
+        entityTypes: (TYPES_OF[label] || ["Animal"]).slice(),
+        roles: (SEED_ROLES[label] || []).slice(),
+        /* PLACEHOLDERS: who made the tag, and when */
+        createdBy: scope === "mine" ? "You" : "Dr Nitin",
+        createdOn: SEED_DATES[label.length % SEED_DATES.length],
         desc: SEED_DESC[label] || "" };
       if (extra) { for (var k in extra) { if (extra.hasOwnProperty.call(extra, k)) t[k] = extra[k]; } }
       vocab[id] = t;
     }
     ORG.forEach(function (l) { add(l, "org"); });
+    ORG_OTHER.forEach(function (o) { add(o[0], "org", { entityTypes: o[1].slice(), category: o[2] }); });
     MINE.forEach(function (l) { add(l, "mine", { owner: "You" }); });
-    THEIRS.forEach(function (t) { add(t.label, "theirs", { owner: t.owner, shared: true }); });
+    THEIRS.forEach(function (t) { add(t.label, "theirs", { owner: t.owner, shared: true, createdBy: t.owner }); });
     return {
       vocab: vocab,
       categories: CATEGORIES.slice(),
+      /* PLACEHOLDER provenance, as Category Details shows it (1994:33216) */
+      catMeta: CATEGORIES.reduce(function (m, c) {
+        if (c !== "General") m[c] = { by: "Nitin P", on: "21 May 2026" };
+        return m;
+      }, {}),
       history: SEED_HISTORY.map(function (h) {
         var d = new Date();
         d.setDate(d.getDate() - h[0]);
@@ -1353,6 +1823,7 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
         if (p && p.vocab && p.applied) {
           if (!p.me) p.me = { name: "You", isAdmin: false };
           if (!p.categories) p.categories = CATEGORIES.slice();
+          if (!p.catMeta) p.catMeta = {};
           if (!p.history) p.history = freshState().history;
           migrate(p);
           return p;
@@ -1379,7 +1850,7 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
       if (t.desc === undefined) t.desc = "";
       if (!t.desc && SEED_DESC[t.label]) t.desc = SEED_DESC[t.label];
       if (t.roles === undefined) t.roles = [];
-      if (t.entityType === undefined) t.entityType = "Animal";
+      if (!t.entityTypes) t.entityTypes = [t.entityType || "Animal"];
     });
   }
 
@@ -1417,7 +1888,7 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
     return true;
   }
   /* this page is an animal, so only tags typed for animals belong here */
-  function inEntity(t) { return t.scope !== "org" || !t.entityType || t.entityType === "Animal"; }
+  function inEntity(t) { return t.scope !== "org" || typesOf(t).indexOf("Animal") > -1; }
   function visible(t) {
     if (t.scope === "theirs") return !!t.shared;
     return inEntity(t);
@@ -1777,7 +2248,7 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
     btn.textContent = selected.length === 0 ? "Select a tag to add" : "Add tag";
   }
 
-  var SHEETS = ["addSheet", "tagSheet", "detailSheet", "allSheet"];
+  var SHEETS = ["addSheet", "tagSheet", "detailSheet", "allSheet", "rolesSheet", "catSheet"];
 
   function openSheet(el) {
     hideToast();          /* a sheet and the toast both live at the bottom edge */
@@ -1805,17 +2276,17 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
       list.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + "</option>"; }).join("");
   }
 
-  function openCreate(prefill) {
+  function openCreate(prefill, from) {
+    createFrom = from || "sheet";
     csRolesPicked = [];
     $("csName").value = prefill || "";
     $("csDesc").value = "";
     $("csErr").textContent = "";
     $("csCat").innerHTML = opts(state.categories, "Choose Tag Category");
-    $("csCatNew").value = "";
-    $("csCatNew").hidden = true;
-    $("csEntity").innerHTML = opts(ENTITY_TYPES, "Choose Entity Type");
-    /* this page is an animal, so default the type rather than make them pick the obvious */
-    $("csEntity").value = "Animal";
+    /* an animal's page, or the hub looking at one type, already says which type is
+       meant, so start there rather than make them pick the obvious */
+    csTypes = createFrom === "sheet" ? ["Animal"] : createFrom === "hub" ? [hubType] : [];
+    renderCsEntity();
     renderRoleChips();
     $("createScreen").classList.add("is-open");
   }
@@ -1833,14 +2304,12 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   function submitCreate() {
     $("csErr").textContent = "";
     var label = $("csName").value.trim();
-    var cat = $("csCatNew").hidden ? $("csCat").value : $("csCatNew").value.trim();
-    var ent = $("csEntity").value;
+    var cat = $("csCat").value;
+    var types = csTypes.slice();
 
     if (!label) { $("csErr").textContent = "Give the tag a name."; return; }
     if (!cat)   { $("csErr").textContent = "Choose a tag category."; return; }
-    if (!ent)   { $("csErr").textContent = "Choose an entity type."; return; }
-
-    if (state.categories.indexOf(cat) === -1) state.categories.push(cat);
+    if (!types.length) { $("csErr").textContent = "Choose an entity type."; return; }
 
     var nid = slug(label);
     if (state.vocab[nid] && state.vocab[nid].scope !== "org") nid = nid + "--public";
@@ -1849,18 +2318,23 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
     state.vocab[nid] = {
       id: nid, label: label, scope: "org", uses: 0, last: 0,
       owner: null, shared: false,
-      category: cat, entityType: ent, roles: csRolesPicked.slice(), desc: $("csDesc").value.trim()
+      category: cat, entityTypes: types, roles: csRolesPicked.slice(), desc: $("csDesc").value.trim(),
+      fresh: true, createdBy: "You", createdOn: todayLabel()
     };
 
     closeCreate();
-    /* a tag typed for another entity type is created, but does not belong on this animal */
-    if (ent === "Animal") {
+    if (createFrom !== "sheet") {
+      /* made from the hub or Tags Master: it is vocabulary, not yet on anything */
+      renderModule();
+      toast(label + " created", true);
+    } else if (types.indexOf("Animal") > -1) {
       selectTag(nid);
       $("search").value = "";
       renderPool(); renderFoot();
     } else {
+      /* a tag typed for other entity types is created, but does not belong on this animal */
       closeSheets();
-      toast(label + " created for " + ent);
+      toast(label + " created for " + types.join(", "), true);
     }
     save();
   }
@@ -1875,7 +2349,8 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
       state.vocab[nid] = {
         id: nid, label: label, scope: "mine", uses: 0, last: 0,
         owner: "You", shared: newShared,
-        category: null, entityType: "Animal", roles: [], desc: ""
+        category: null, entityTypes: ["Animal"], roles: [], desc: "",
+        fresh: true, createdBy: "You", createdOn: todayLabel()
       };
     }
     selectTag(nid);
@@ -1944,8 +2419,10 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
     renderAll();
   }
 
-  function toast(text) {
+  /* plain: a notice with nothing to undo, so the Undo button is not offered */
+  function toast(text, plain) {
     $("toastText").textContent = text;
+    $("undoBtn").hidden = !!plain;
     $("toast").classList.add("is-open");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, 5000);
@@ -1980,11 +2457,29 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   /* ---------- Filter panel (Figma 1671:23700) ----------
      Two facets, Tag Category and Added By, over whichever list opened it.
      Selections are held in a draft until Apply, so backing out changes nothing. */
-  var FACETS = [["cat", "Tag Category"], ["by", "Added By"]];
-  var filters = { tags: { cat: [], by: [] }, history: { cat: [], by: [] } };
+  var FDEF = {
+    tags:    [["cat", "Tag Category"], ["by", "Added By"]],
+    history: [["cat", "Tag Category"], ["by", "Added By"]],
+    hubPub:  [["cat", "Tag Category"]],
+    hubPriv: [["own", "Owner"]],
+    master:  [["type", "Entity Type"], ["role", "Roles Notified"]],
+    elist:   [["site", "Site"], ["encl", "Enclosure"]]
+  };
+  function fBlank(ctx) {
+    var o = {};
+    FDEF[ctx].forEach(function (f) { o[f[0]] = []; });
+    return o;
+  }
+  function fAllBlank() {
+    var o = {};
+    Object.keys(FDEF).forEach(function (c) { o[c] = fBlank(c); });
+    return o;
+  }
+  function fCount(f) { return Object.keys(f).reduce(function (n, k) { return n + f[k].length; }, 0); }
+  var filters = fAllBlank();
   var fCtx = "tags", fFacet = "cat", fDraft = null;
 
-  function fActive(ctx) { return filters[ctx].cat.length + filters[ctx].by.length; }
+  function fActive(ctx) { return fCount(filters[ctx]); }
 
   /* what the facet can offer is whatever the underlying rows actually carry */
   function fOptions(ctx, facet) {
@@ -1995,11 +2490,22 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
         var t = tag(h.id); if (!t) return;
         push(facet === "cat" ? t.category : h.by);
       });
-    } else {
+    } else if (ctx === "tags") {
       state.applied.forEach(function (a) {
         var t = tag(a.id); if (!t) return;
         push(facet === "cat" ? t.category : a.addedBy);
       });
+    } else if (ctx === "hubPub") {
+      /* in the order the hub lists them, not A-Z */
+      hubTags({}).forEach(function (t) { push(catOf(t)); });
+      return state.categories.filter(function (c) { return out.indexOf(c) > -1; });
+    } else if (ctx === "hubPriv") {
+      return ["Mine", "Shared by others"];
+    } else if (ctx === "master") {
+      if (facet === "type") return ENTITY_TYPES.slice();
+      publicTags().forEach(function (t) { (t.roles || []).forEach(push); });
+    } else if (ctx === "elist") {
+      entitiesFor(tag(elistTag)).forEach(function (r) { push(facet === "site" ? r.site : r.enclosure); });
     }
     return out.sort(function (a, b) { return a.localeCompare(b); });
   }
@@ -2024,14 +2530,17 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
     if (fCtx === "history") {
       return state.history.filter(function (h) { return fPassEvent(h, "draft"); }).length;
     }
+    if (fCtx === "hubPub" || fCtx === "hubPriv") return hubTags(fDraft).length;
+    if (fCtx === "master") return masterTags(fDraft).length;
+    if (fCtx === "elist") return elRows(fDraft).length;
     return state.applied.filter(function (a) { return fPassApplied(a, "draft"); }).length;
   }
 
   var svgTick2 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 
   function renderFilter() {
-    $("fltTitle").textContent = "Filter - " + (fDraft.cat.length + fDraft.by.length);
-    $("fltNav").innerHTML = FACETS.map(function (f) {
+    $("fltTitle").textContent = "Filter - " + fCount(fDraft);
+    $("fltNav").innerHTML = FDEF[fCtx].map(function (f) {
       return '<button class="flt__opt' + (fFacet === f[0] ? " is-on" : "") +
         '" data-facet="' + f[0] + '">' + f[1] + "</button>";
     }).join("");
@@ -2052,8 +2561,8 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   }
 
   function openFilter(ctx) {
-    fCtx = ctx; fFacet = "cat";
-    fDraft = { cat: filters[ctx].cat.slice(), by: filters[ctx].by.slice() };
+    fCtx = ctx; fFacet = FDEF[ctx][0][0];
+    fDraft = JSON.parse(JSON.stringify(filters[ctx]));
     renderFilter();
     $("filterPanel").classList.add("is-open");
   }
@@ -2062,6 +2571,9 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   function renderFilterChips() {
     $("filtBtn").classList.toggle("is-on", fActive("tags") > 0);
     $("hsFilt").classList.toggle("is-on", fActive("history") > 0);
+    $("hubFilt").classList.toggle("is-on", fActive(hubCtx()) > 0);
+    $("elFilt").classList.toggle("is-on", fActive("elist") > 0);
+    $("msFilt").classList.toggle("is-on", fActive("master") > 0);
   }
 
   /* ---------- Tags History (Figma 1988:27080) ----------
@@ -2149,7 +2661,13 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   }
 
   /* PLACEHOLDER: derived from the label so the number is stable, not real */
-  function taggedCount(t) { return (t.label.length * 7) % 88 + 3; }
+  function taggedCount(t) {
+    /* a tag made in this session is on nothing until it is applied to Shera */
+    if (t.fresh) return isApplied(t.id) ? 1 : 0;
+    var n = (t.label.length * 7) % 88 + 3;
+    /* there are far fewer enclosures, sections and sites than animals */
+    return typesOf(t).indexOf("Animal") > -1 ? n : n % 9 + 2;
+  }
 
   var ICO = {
     type: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2A2 2 0 0 1 2.8 12V4.8A2 2 0 0 1 4.8 2.8H12a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor" stroke="none"/></svg>',
@@ -2208,8 +2726,11 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
       row(ICO.cal, "Added On:", entry.addedOn || "\u2014") +
       row(ICO.who, "Added by:", entry.addedBy || "\u2014") +
       row(ICO.cube, "Added to Entity:", ENTITY_AID) +
-      '<button class="td__link" id="tdEntities" title="Not wired in this prototype">' +
-        ICO.mosaic + taggedCount(t) + " Tagged Entities" + ICO.chev + "</button>";
+      '<button class="td__link" id="tdEntities">' +
+        ICO.mosaic + taggedCount(t) + " Tagged Entities" + ICO.chev + "</button>" +
+      (t.scope === "org" && t.roles && t.roles.length
+        ? '<button class="td__link" data-roles="' + t.id + '">' + ICO.who + "Roles Notified" + ICO.chev + "</button>"
+        : "");
 
     $("tdDesc").textContent = t.desc
       ? t.desc
@@ -2221,13 +2742,29 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   /* removal is confirmed, not undone: the frame asks before it acts */
   var pendingRemoveId = null;
 
+  var confirmYes = null;      /* set when the dialog is asking something other than Remove Tag */
+
   function askRemove(id) {
     pendingRemoveId = id;
+    confirmYes = null;
+    $("dlgTitle").textContent = "Remove Tag?";
+    $("dlgDesc").textContent = "Are you sure you want to remove this tag from this entity?";
+    $("dlgRemove").textContent = "Remove";
+    $("confirmWrap").hidden = false;
+  }
+  /* o.html is fixed copy written in this file, never user text */
+  function askConfirm(o) {
+    pendingRemoveId = null;
+    confirmYes = o.onYes;
+    $("dlgTitle").textContent = o.title;
+    $("dlgDesc").innerHTML = o.html;
+    $("dlgRemove").textContent = o.yes;
     $("confirmWrap").hidden = false;
   }
   function closeConfirm() {
     $("confirmWrap").hidden = true;
     pendingRemoveId = null;
+    confirmYes = null;
   }
 
   function openDetails(id) {
@@ -2322,7 +2859,8 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   var screen = $("screen");
 
   screen.addEventListener("click", function (e) {
-    if (e.target.closest("button, input, select, textarea, .tab")) { taps += 1; renderLedger(); }
+    /* the ledger measures tagging on the animal page; browsing the module is not that */
+    if (!modOpen() && e.target.closest("button, input, select, textarea, .tab")) { taps += 1; renderLedger(); }
 
     var el;
     /* the banner + lands on whichever tab the page is showing */
@@ -2410,7 +2948,8 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
       if (!state.vocab[nid]) state.vocab[nid] = {
         id: nid, label: label, scope: "mine", uses: 0, last: 0,
         owner: "You", shared: sheetMode === "private" ? newShared : false,
-        category: null, entityType: "Animal", roles: [], desc: ""
+        category: null, entityTypes: ["Animal"], roles: [], desc: "",
+        fresh: true, createdBy: "You", createdOn: todayLabel()
       };
       selectTag(nid);
       $("search").value = "";
@@ -2490,29 +3029,35 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
 
   $("dlgCancel").addEventListener("click", closeConfirm);
   $("dlgRemove").addEventListener("click", function () {
-    var id = pendingRemoveId;
+    var id = pendingRemoveId, yes = confirmYes;
     closeConfirm();
+    if (yes) { yes(); return; }
     closeSheets();          /* clears activeTagId, so read the id first */
     if (id) removeTag(id);
   });
 
   $("fltClear").addEventListener("click", function () {
-    fDraft = { cat: [], by: [] }; renderFilter();
+    fDraft = fBlank(fCtx); renderFilter();
   });
   $("fltApply").addEventListener("click", function () {
-    filters[fCtx] = { cat: fDraft.cat.slice(), by: fDraft.by.slice() };
+    filters[fCtx] = JSON.parse(JSON.stringify(fDraft));
     closeFilter();
     renderFilterChips();
-    if (fCtx === "history") renderHistory(); else renderApplied();
+    if (fCtx === "history") renderHistory();
+    else if (fCtx === "tags") renderApplied();
+    else renderModule();
   });
 
   $("hsSearch").addEventListener("input", renderHistory);
   $("csBack").addEventListener("click", closeCreate);
   $("csCreate").addEventListener("click", submitCreate);
+  /* the + beside Tag Category names a new one and picks it, without leaving the form */
   $("csNewCat").addEventListener("click", function () {
-    var f = $("csCatNew");
-    f.hidden = !f.hidden;
-    if (!f.hidden) f.focus(); else f.value = "";
+    openNewCategory(function (made) {
+      $("csCat").innerHTML = opts(state.categories, "Choose Tag Category");
+      $("csCat").value = made;
+      if (modOpen()) renderModule();
+    });
   });
 
   /* the same tag set fits differently at another width; width-guarded so painting
@@ -2549,9 +3094,12 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     if (!$("confirmWrap").hidden) closeConfirm();
+    else if (topOpen()) closeTop();
     else if ($("filterPanel").classList.contains("is-open")) closeFilter();
     else if ($("historyScreen").classList.contains("is-open")) closeHistory();
     else if ($("createScreen").classList.contains("is-open")) closeCreate();
+    else if ($("scrim").classList.contains("is-open")) closeSheets();
+    else if (modOpen()) back();
     else closeSheets();
   });
 
@@ -2560,11 +3108,735 @@ textarea.fld{resize:none;height:98px;padding-right:40px;}
     taps = 0; tagsAdded = 0; lastAction = null; selected = [];
     subtab = "public"; sheetMode = "public"; addTabbed = true; newShared = false;
     addPriority = "normal"; csRolesPicked = [];
-    filters = { tags: { cat: [], by: [] }, history: { cat: [], by: [] } };
+    filters = fAllBlank();
     closeConfirm(); closeCreate(); closeHistory(); closeFilter(); closeSheets(); hideToast(); renderAll();
   });
 
+  /* =====================================================================
+     The rest of the Tag Module (Figma section 1994:32828)
+     My Tags Hub, Tag Entity List, Roles Notified, Tags Master, categories.
+     The animal page above is one place tags are used; these are the places
+     the vocabulary itself is browsed and kept.
+     ===================================================================== */
+
+  /* ---------- where you are ----------
+     A stack with the animal page at the bottom. Screens push, Back pops, so Back
+     always returns to whatever opened the screen: the hub from an entity list
+     opened there, the animal page from one opened out of Tag Details. */
+  var MSCREENS = { hub: "hubScreen", elist: "elistScreen", master: "masterScreen" };
+  var nav = [{ name: "animal" }];
+  var hubTab = "public", hubType = "Animal";
+  var elistTag = null, elistView = "entities", elistType = "All", elShareOpen = false;
+  var masterView = "tags", masterCat = "All", dialOpen = false;
+  var rolesTag = null, catOpen = null;
+
+  function navTop() { return nav[nav.length - 1].name; }
+  /* true while a module screen, not the animal page, is what the keeper is looking at */
+  function modOpen() { return navTop() !== "animal"; }
+
+  function showNav() {
+    var top = navTop(), where = "animal", i;
+    Object.keys(MSCREENS).forEach(function (k) {
+      $(MSCREENS[k]).classList.toggle("is-open", k === top);
+    });
+    /* the rail names the section, so an entity list reads as the place it was opened from */
+    for (i = nav.length - 1; i >= 0; i--) {
+      if (nav[i].name !== "elist") { where = nav[i].name; break; }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("[data-where]"), function (b) {
+      b.classList.toggle("is-on", b.getAttribute("data-where") === where);
+    });
+  }
+
+  function enter(entry) {
+    if (entry.name === "elist") {
+      elistTag = entry.id; elistView = "entities"; elistType = "All"; elShareOpen = false;
+      $("elSearch").value = "";
+      filters.elist = fBlank("elist");
+    }
+    closeMenu(); setDial(false);
+    renderModule();
+    showNav();
+  }
+
+  function go(name, params) {
+    var entry = { name: name };
+    if (params && params.id) entry.id = params.id;
+    closeSheets(); closeTop(); hideToast();
+    nav.push(entry);
+    enter(entry);
+  }
+
+  function back() {
+    if (nav.length < 2) return;
+    closeSheets(); closeTop();
+    nav.pop();
+    enter(nav[nav.length - 1]);
+  }
+
+  /* the rail jumps straight there, as if it were the first thing opened */
+  function jump(name) {
+    closeSheets(); closeTop(); closeCreate(); closeHistory(); closeFilter(); closeConfirm(); hideToast();
+    nav = [{ name: "animal" }];
+    if (name !== "animal") nav.push({ name: name });
+    enter(nav[nav.length - 1]);
+  }
+
+  function renderModule() {
+    var top = navTop();
+    if (top === "hub") renderHub();
+    else if (top === "elist") renderElist();
+    else if (top === "master") renderMaster();
+    renderFilterChips();
+  }
+
+  function closeMenu() {
+    $("moreMenu").classList.remove("is-open");
+    $("moreBtn").setAttribute("aria-expanded", "false");
+  }
+
+  /* ---------- the vocabulary, seen from the module ---------- */
+  function typesOf(t) {
+    if (t.entityTypes && t.entityTypes.length) return t.entityTypes;
+    return [t.entityType || "Animal"];
+  }
+  /* a tag whose category was deleted, or never set, belongs to General */
+  function catOf(t) {
+    return t.category && state.categories.indexOf(t.category) > -1 ? t.category : "General";
+  }
+  function publicTags() { return allTags().filter(function (t) { return t.scope === "org"; }); }
+  function tagsInCategory(name) {
+    return publicTags().filter(function (t) { return catOf(t) === name; });
+  }
+  function byLabel(a, b) { return a.label.localeCompare(b.label); }
+  function fHas(picked, v) {
+    if (!picked || !picked.length) return true;
+    if (Array.isArray(v)) return v.some(function (x) { return picked.indexOf(x) > -1; });
+    return picked.indexOf(v) > -1;
+  }
+
+  function catKey(name) { return name.trim().replace(/\s+/g, " ").toLowerCase(); }
+  function catClash(name, except) {
+    var k = catKey(name);
+    return state.categories.some(function (c) { return c !== except && catKey(c) === k; });
+  }
+  /* each returns a message to show under the field, or null when it went through */
+  function addCategory(raw) {
+    var name = String(raw || "").trim().replace(/\s+/g, " ");
+    if (!name) return "Give the category a name.";
+    if (catClash(name)) return "A category called “" + name + "” already exists.";
+    state.categories.push(name);
+    state.catMeta[name] = { by: "You", on: todayLabel() };
+    save();
+    return null;
+  }
+  function renameCategory(from, raw) {
+    var to = String(raw || "").trim().replace(/\s+/g, " ");
+    var i = state.categories.indexOf(from);
+    if (from === "General" || i < 0) return "This category cannot be renamed.";
+    if (!to) return "Give the category a name.";
+    if (to === from) return null;
+    if (catClash(to, from)) return "A category called “" + to + "” already exists.";
+    state.categories[i] = to;
+    allTags().forEach(function (t) { if (t.category === from) t.category = to; });
+    state.catMeta[to] = state.catMeta[from] || { by: "You", on: todayLabel() };
+    delete state.catMeta[from];
+    swapFilterCat(from, to);
+    if (masterCat === from) masterCat = to;
+    save();
+    return null;
+  }
+  /* the tags are kept: they move to General, which is why General itself is fixed */
+  function deleteCategory(name) {
+    var i = state.categories.indexOf(name);
+    if (name === "General" || i < 0) return false;
+    allTags().forEach(function (t) { if (t.category === name) t.category = "General"; });
+    state.categories.splice(i, 1);
+    delete state.catMeta[name];
+    swapFilterCat(name, null);
+    if (masterCat === name) masterCat = "All";
+    save();
+    return true;
+  }
+  /* a filter still naming a category that has gone would hide everything */
+  function swapFilterCat(from, to) {
+    Object.keys(filters).forEach(function (ctx) {
+      var list = filters[ctx].cat, at = list ? list.indexOf(from) : -1;
+      if (at < 0) return;
+      if (to && list.indexOf(to) < 0) list[at] = to; else list.splice(at, 1);
+    });
+  }
+
+  /* ---------- placeholder entities ----------
+     PLACEHOLDERS throughout: the prototype has one real animal. Everything else is
+     generated from the tag's name, so a tag always lists the same entities and the
+     list is exactly as long as the count shown beside it. */
+  var EL_NAMES = ["Ramu","Kali","Bagheera","Meera","Simba","Rani","Bheem","Tara","Gauri","Sultan",
+    "Laila","Moti","Chanda","Veeru","Jaya","Raja","Nila","Kabir","Maya","Sona"];
+  var EL_SPECIES = [["Bengal Tiger","Panthera tigris tigris"],["Indian Leopard","Panthera pardus fusca"],
+    ["Asiatic Lion","Panthera leo persica"],["Sloth Bear","Melursus ursinus"],
+    ["Indian Elephant","Elephas maximus indicus"],["Gaur","Bos gaurus"],["Nilgai","Boselaphus tragocamelus"],
+    ["Blackbuck","Antilope cervicapra"],["King Cobra","Ophiophagus hannah"],["Indian Peafowl","Pavo cristatus"],
+    ["Mugger Crocodile","Crocodylus palustris"],["Lion-tailed Macaque","Macaca silenus"]];
+  var EL_ENCL = ["LR07","LR02","BR11","EL03","HB05","RP01","AV09","NH04","LR09","HB12","RP06","AV02"];
+  var EL_SECTIONS = ["Big Cats","Bears","Herbivores","Reptiles","Aviary","Primates","Nocturnal House",
+    "Elephant Range","Quarantine Block","Nursery","Wetlands","Safari Loop"];
+  var EL_SITES = ["Jungle Retreat","Riverside Park","Hill Station Zoo","Coastal Sanctuary","Lakeside Reserve",
+    "Northern Range","Forest Edge","Sunrise Valley","Old Fort Gardens","Mangrove Point","Plateau Park","Cedar Hollow"];
+  var EL_PLURAL = { Animal: "Animals", Species: "Species", Enclosure: "Enclosures", Section: "Sections", Site: "Sites" };
+
+  function hashOf(s) {
+    var h = 2166136261, i;
+    for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function rngFrom(seed) {
+    return function () {
+      seed = (seed + 0x6D2B79F5) | 0;
+      var x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* how a tag's count divides between its entity types: the first type takes most,
+     each further type a small fixed share, so no generated pool is ever exhausted */
+  function typeShares(t) {
+    var types = ENTITY_TYPES.filter(function (x) { return typesOf(t).indexOf(x) > -1; });
+    if (!types.length) types = ["Animal"];
+    var n = taggedCount(t), left = n, out = [];
+    types.slice(1).forEach(function (ty) {
+      var s = Math.max(0, Math.min(6, Math.round(n * 0.15), left - 1));
+      out.push([ty, s]); left -= s;
+    });
+    out.unshift([types[0], left]);
+    return out;
+  }
+
+  function entitiesFor(t) {
+    var rand = rngFrom(hashOf(t.label)), rows = [];
+    function pick(list) { return list[Math.floor(rand() * list.length)]; }
+    typeShares(t).forEach(function (share) {
+      var ty = share[0], n = share[1], start = Math.floor(rand() * 12), i, sp, enc;
+      for (i = 0; i < n; i++) {
+        if (ty === "Animal") {
+          if (i === 0 && isApplied(t.id)) {
+            rows.push({ type: ty, isShera: true, tiger: true, name: "Shera", sub: "Bengal Tiger",
+              aaid: "12345678", sex: "M", age: "4y", weight: "92 kg",
+              enclosure: "LR07", site: EL_SITES[0] });
+            continue;
+          }
+          sp = pick(EL_SPECIES);
+          rows.push({ type: ty, isShera: false, tiger: sp[0] === "Bengal Tiger", name: pick(EL_NAMES), sub: sp[0],
+            aaid: (10000 + Math.floor(rand() * 89999)) + "/" + (22 + Math.floor(rand() * 5)),
+            sex: rand() < 0.5 ? "M" : "F",
+            age: (1 + Math.floor(rand() * 14)) + "y " + Math.floor(rand() * 12) + "m",
+            weight: (20 + Math.floor(rand() * 240)) + " kg",
+            enclosure: pick(EL_ENCL), site: EL_SITES[Math.floor(rand() * 3)] });
+        } else if (ty === "Species") {
+          sp = EL_SPECIES[(start + i) % EL_SPECIES.length];
+          rows.push({ type: ty, name: sp[0], sub: sp[1] + " · " + (2 + Math.floor(rand() * 18)) + " animals",
+            site: EL_SITES[Math.floor(rand() * 3)] });
+        } else if (ty === "Enclosure") {
+          enc = EL_ENCL[(start + i) % EL_ENCL.length];
+          rows.push({ type: ty, name: enc, enclosure: enc, site: EL_SITES[Math.floor(rand() * 3)],
+            sub: EL_SECTIONS[Math.floor(rand() * 5)] });
+          rows[rows.length - 1].sub += " · " + rows[rows.length - 1].site;
+        } else if (ty === "Section") {
+          rows.push({ type: ty, name: EL_SECTIONS[(start + i) % EL_SECTIONS.length],
+            site: EL_SITES[Math.floor(rand() * 3)] });
+          rows[rows.length - 1].sub = rows[rows.length - 1].site;
+        } else {
+          rows.push({ type: ty, name: EL_SITES[(start + i) % EL_SITES.length],
+            sub: (3 + Math.floor(rand() * 9)) + " sections" });
+          rows[rows.length - 1].site = rows[rows.length - 1].name;
+        }
+      }
+    });
+    return rows;
+  }
+
+  /* ---------- shared pieces ---------- */
+  var ICO_CAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 15 8.5H9Z"/><circle cx="6.8" cy="16.2" r="3.3"/><rect x="14" y="13" width="6.6" height="6.6" rx="1"/></svg>';
+  var ICO_TYPE = {
+    Animal: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="6.2" cy="10.4" rx="1.9" ry="2.5"/><ellipse cx="10" cy="6.4" rx="1.9" ry="2.6"/><ellipse cx="14" cy="6.4" rx="1.9" ry="2.6"/><ellipse cx="17.8" cy="10.4" rx="1.9" ry="2.5"/><path d="M12 11.6c-2.9 0-5.4 2.6-5.4 5 0 1.6 1.2 2.4 2.6 2.4 1.1 0 1.8-.5 2.8-.5s1.7.5 2.8.5c1.4 0 2.6-.8 2.6-2.4 0-2.4-2.5-5-5.4-5Z"/></svg>',
+    Species: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V10M12 10c0-3.4-2.6-6-6.5-6 0 3.9 2.6 6.5 6.5 6ZM12 13.5c0-2.9 2.3-5 6-5 0 3.4-2.3 5.5-6 5Z"/></svg>',
+    Enclosure: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.6"/><path d="M8 5v14M12 5v14M16 5v14"/></svg>',
+    Section: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>',
+    Site: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.6a6.5 6.5 0 0 1 13 0C18.500 15.4 12 21 12 21Z"/><circle cx="12" cy="10.2" r="2.4"/></svg>'
+  };
+  /* the age and weight pill icons are borrowed from the History card, so they stay identical */
+  var pillSvgs = Array.prototype.map.call(document.querySelectorAll("#historyScreen .hs__pill svg"),
+    function (s) { return s.outerHTML; });
+
+  function mEmpty(text) { return '<p class="mempty">' + text + "</p>"; }
+  /* vocabulary chips carry no priority: that is set per entity, when the tag is applied */
+  function vocabChip(t) {
+    return '<button class="' + tgClass(t, "normal") + '" data-hubtag="' + t.id + '"' +
+      (t.scope === "theirs" ? ' aria-label="' + esc(t.label) + ", shared by " + esc(t.owner) + '"' : "") + ">" +
+      '<span class="tg__b">' + esc(t.label) + "</span>" + (t.scope === "org" ? "" : TG_POINT) + "</button>";
+  }
+  function setOn(sel, attr, value, cls) {
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (b) {
+      b.classList.toggle(cls || "is-active", b.getAttribute(attr) === value);
+    });
+  }
+
+  /* ---------- My Tags Hub (1994:33573, 1994:33751) ---------- */
+  function hubCtx() { return hubTab === "public" ? "hubPub" : "hubPriv"; }
+
+  /* f is the filter to apply, so the panel can count a draft before it is applied */
+  function hubTags(f) {
+    var q = $("hubSearch").value.trim().toLowerCase();
+    return allTags().filter(function (t) {
+      if (q && t.label.toLowerCase().indexOf(q) === -1) return false;
+      if (hubTab === "public") {
+        return t.scope === "org" && typesOf(t).indexOf(hubType) > -1 && fHas(f.cat, catOf(t));
+      }
+      if (t.scope === "mine") return fHas(f.own, "Mine");
+      return t.scope === "theirs" && !!t.shared && fHas(f.own, "Shared by others");
+    }).sort(byLabel);
+  }
+
+  function renderHub() {
+    setOn("[data-hubtab]", "data-hubtab", hubTab);
+    $("hubTypes").hidden = hubTab !== "public";
+    $("hubTypes").innerHTML = ENTITY_TYPES.map(function (ty) {
+      return '<button class="typechip' + (ty === hubType ? " is-on" : "") + '" data-hubtype="' + ty +
+        '" aria-pressed="' + (ty === hubType ? "true" : "false") + '">' + ty + "</button>";
+    }).join("");
+
+    var list = hubTags(filters[hubCtx()]), html = "";
+    if (hubTab === "public") {
+      state.categories.forEach(function (c) {
+        var inCat = list.filter(function (t) { return catOf(t) === c; });
+        if (!inCat.length) return;
+        html += '<section class="hub__group"><h3 class="hub__cat">' + esc(c) + "</h3>" +
+          '<div class="tgrow hub__chips">' + inCat.map(vocabChip).join("") + "</div></section>";
+      });
+    } else if (list.length) {
+      /* mine first, then what others shared; the chip shape already says which is which */
+      html = '<div class="tgrow hub__chips">' +
+        list.filter(function (t) { return t.scope === "mine"; }).map(vocabChip).join("") +
+        list.filter(function (t) { return t.scope !== "mine"; }).map(vocabChip).join("") + "</div>";
+    }
+    if (!html) {
+      html = mEmpty($("hubSearch").value.trim() || fActive(hubCtx())
+        ? "No tags match."
+        : hubTab === "public" ? "No public tags for " + EL_PLURAL[hubType].toLowerCase() + " yet."
+        : "You have no private tags yet. Tap + to make one.");
+    }
+    $("hubBody").innerHTML = html;
+
+    /* minting a public tag is an admin's job; a private one is anyone's */
+    var fab = $("hubFab"), lbl = hubTab === "public" ? "Create a public tag" : "Create a private tag";
+    fab.hidden = hubTab === "public" && !isAdmin();
+    fab.setAttribute("aria-label", lbl); fab.setAttribute("title", lbl);
+  }
+
+  /* a private tag needs no form here either: a name is the whole of it */
+  function openNewPrivate() {
+    openName({ title: "Create Private Tag", label: "Enter Tag Name", ok: "Create",
+      submit: function (raw) {
+        var label = raw.trim().replace(/\s+/g, " ");
+        if (!label) return "Give the tag a name.";
+        var lower = label.toLowerCase();
+        if (allTags().some(function (t) { return t.scope === "mine" && t.label.toLowerCase() === lower; })) {
+          return "You already have a private tag called “" + label + "”.";
+        }
+        var nid = slug(label);
+        while (state.vocab[nid]) nid += "--mine";
+        state.vocab[nid] = { id: nid, label: label, scope: "mine", uses: 0, last: 0,
+          owner: "You", shared: false, category: null, entityTypes: ["Animal"], roles: [], desc: "",
+          fresh: true, createdBy: "You", createdOn: todayLabel() };
+        save(); renderModule();
+        toast(label + " created", true);
+        return null;
+      } });
+  }
+
+  /* ---------- Tag Entity List (1994:33475, 1994:33398) ---------- */
+  function elRows(f) {
+    var t = tag(elistTag), q = $("elSearch").value.trim().toLowerCase();
+    if (!t) return [];
+    return entitiesFor(t).filter(function (r) {
+      if (elistType !== "All" && r.type !== elistType) return false;
+      if (!fHas(f.site, r.site) || !fHas(f.encl, r.enclosure)) return false;
+      if (!q) return true;
+      return (r.name + " " + (r.sub || "") + " " + (r.aaid || "") + " " + (r.enclosure || ""))
+        .toLowerCase().indexOf(q) > -1;
+    });
+  }
+
+  function elCard(r, i) {
+    if (r.type !== "Animal") {
+      return '<button class="el__card el__card--plain" data-elrow="' + i + '">' +
+        '<span class="el__ico">' + ICO_TYPE[r.type] + "</span>" +
+        '<span><p class="el__pname">' + esc(r.name) + '</p><p class="el__psub">' + esc(r.sub || "") + "</p></span>" +
+        '<span class="el__ptype">' + r.type + "</span></button>";
+    }
+    var badges = '<span class="hs__badge hs__badge--sex">' + r.sex + "</span>" +
+      '<span class="hs__badge hs__badge--cites">C 1</span>';
+    return '<button class="el__card el__card--animal" data-elrow="' + i + '"' + (r.isShera ? ' data-shera="1"' : "") + ">" +
+      (r.tiger ? '<span class="hs__thumb tigerbg">' + badges + "</span>"
+               : '<span class="el__tile">' + ICO_TYPE.Animal + badges + "</span>") +
+      '<span class="hs__facts"><p class="hs__aaid">AAID : ' + esc(r.aaid) + "</p>" +
+      '<span class="hs__rows">' +
+        '<span class="hs__row"><span class="hs__k">Name</span><span class="hs__v">' + esc(r.name) + "</span></span>" +
+        '<span class="hs__row"><span class="hs__k">Species</span><span class="hs__v">' + esc(r.sub) + "</span></span>" +
+        '<span class="hs__row"><span class="hs__k">Encl</span><span class="hs__v">' + esc(r.enclosure) + "</span></span>" +
+      "</span>" +
+      '<span class="hs__pills"><span class="hs__pill">' + (pillSvgs[0] || "") + r.age + "</span>" +
+        '<span class="hs__pill hs__pill--wt">' + (pillSvgs[1] || "") + r.weight + "</span></span>" +
+      "</span></button>";
+  }
+
+  function renderElInfo(t) {
+    var entry = state.applied[appliedIds().indexOf(t.id)];
+    function row(icon, k, v, tail) {
+      return '<div class="td__r">' + icon + '<span class="td__k">' + k + "</span>" +
+        '<span class="td__v">' + esc(v) + "</span>" + (tail || "") + "</div>";
+    }
+    var mine = canShare(t);
+    var rows = (t.scope === "org" ? row(ICO_CAT, "Category", catOf(t)) : "") +
+      /* a deadline is set per entity, so there is one to show only where Shera carries the tag */
+      (entry && entry.sched && entry.sched.on ? row(ICO.clock, "Tag Deadline:", deadlineOf(entry)) : "") +
+      row(ICO.type, "Tag Type:", typeLabel(t), mine
+        ? '<button class="td__chev' + (elShareOpen ? " is-open" : "") + '" data-elshare-toggle aria-expanded="' +
+          (elShareOpen ? "true" : "false") + '" aria-label="Change who can see this tag">' + ICO.chevDown + "</button>"
+        : "") +
+      (mine && elShareOpen
+        ? '<div class="td__share"><span class="td__sharelbl">Make this tag visible to all</span>' +
+          '<button class="sw' + (t.shared ? " is-on" : "") + '" id="elShareSw" role="switch" aria-checked="' +
+          (t.shared ? "true" : "false") + '" aria-label="Make this tag visible to all"></button></div>'
+        : "") +
+      row(ICO.who, "Added by:", (t.createdBy || t.owner || "—") + (t.createdOn ? " • " + t.createdOn : "")) +
+      (t.scope === "org" && t.roles && t.roles.length
+        ? '<button class="td__link" data-roles="' + t.id + '">' + ICO.who + "Roles Notified" + ICO.chev + "</button>"
+        : "");
+    $("elInfo").innerHTML = '<div class="el__infocard">' + rows + "</div>" +
+      '<div class="el__infocard el__desc"><h3>Description</h3><p>' +
+      esc(t.desc || (t.scope === "theirs" ? "Shared with you by " + t.owner + "." : "No description added.")) +
+      "</p></div>";
+  }
+
+  function renderElist() {
+    var t = tag(elistTag);
+    if (!t) { back(); return; }
+    var all = entitiesFor(t);
+    $("elTitle").textContent = t.label;
+    $("elCount").textContent = all.length;
+    setOn("[data-elview]", "data-elview", elistView, "is-on");
+    $("elEntities").hidden = elistView !== "entities";
+    $("elInfo").hidden = elistView !== "info";
+    if (elistView === "info") { renderElInfo(t); return; }
+
+    var types = ENTITY_TYPES.filter(function (ty) { return all.some(function (r) { return r.type === ty; }); });
+    if (elistType !== "All" && types.indexOf(elistType) < 0) elistType = "All";
+    $("elTabs").innerHTML = ["All"].concat(types).map(function (ty) {
+      return '<button class="el__tab' + (ty === elistType ? " is-active" : "") + '" data-eltype="' + ty + '">' +
+        (ty === "All" ? "All" : EL_PLURAL[ty]) + "</button>";
+    }).join("");
+
+    var rows = elRows(filters.elist);
+    $("elBody").innerHTML = rows.length
+      ? rows.map(elCard).join("")
+      : mEmpty(all.length ? "No entities match." : "Nothing carries this tag yet.");
+  }
+
+  /* ---------- Roles Notified (1994:34695) ---------- */
+  function initials(name) {
+    var w = name.split(/\s+/);
+    return (w[0].charAt(0) + (w[1] ? w[1].charAt(0) : w[0].charAt(1))).toUpperCase();
+  }
+  function renderRoles() {
+    var t = tag(rolesTag), roles = t ? (t.roles || []).slice().sort() : [];
+    var q = $("rsSearch").value.trim().toLowerCase();
+    var shown = roles.filter(function (r) { return !q || r.toLowerCase().indexOf(q) > -1; });
+    $("rsCount").textContent = roles.length + (roles.length === 1 ? " Role Notified" : " Roles Notified");
+    $("rsList").innerHTML = shown.length
+      ? shown.map(function (r) {
+          return '<div class="rs__row"><span class="rs__av" aria-hidden="true">' + esc(initials(r)) +
+            '</span><span class="rs__name">' + esc(r) + "</span></div>";
+        }).join("")
+      : mEmpty("No roles match.");
+  }
+  function openRoles(id) {
+    rolesTag = id;
+    $("rsSearch").value = "";
+    renderRoles();
+    openSheet($("rolesSheet"));
+  }
+
+  /* ---------- Tags Master (1994:32872, 1994:33030) ---------- */
+  function masterTags(f, ignoreCat) {
+    var q = $("msSearch").value.trim().toLowerCase();
+    return publicTags().filter(function (t) {
+      if (q && t.label.toLowerCase().indexOf(q) === -1) return false;
+      if (!ignoreCat && masterCat !== "All" && catOf(t) !== masterCat) return false;
+      return fHas(f.type, typesOf(t)) && fHas(f.role, t.roles || []);
+    }).sort(byLabel);
+  }
+
+  function setDial(on) {
+    dialOpen = !!on;
+    $("msDial").classList.toggle("is-open", dialOpen);
+    $("msFab").classList.toggle("is-open", dialOpen);
+    $("msFab").setAttribute("aria-expanded", dialOpen ? "true" : "false");
+  }
+
+  function renderMaster() {
+    setOn("[data-mview]", "data-mview", masterView, "is-on");
+    $("msTags").hidden = masterView !== "tags";
+    $("msCats").hidden = masterView !== "cats";
+    /* the vocabulary is the admin's to change; a keeper may read it */
+    $("msFab").hidden = !isAdmin();
+    if (!isAdmin()) setDial(false);
+
+    if (masterView === "tags") {
+      if (masterCat !== "All" && state.categories.indexOf(masterCat) < 0) masterCat = "All";
+      var pub = publicTags();
+      $("msCatTabs").innerHTML = ["All"].concat(state.categories).map(function (c) {
+        var n = c === "All" ? pub.length : pub.filter(function (t) { return catOf(t) === c; }).length;
+        if (!n && c !== "All" && c !== masterCat) return "";
+        return '<button class="ms__cattab' + (c === masterCat ? " is-active" : "") + '" data-mcat="' + esc(c) + '">' +
+          esc(c) + " (" + n + ")</button>";
+      }).join("");
+      var list = masterTags(filters.master);
+      $("msTagList").innerHTML = list.length ? list.map(vocabChip).join("") : mEmpty("No tags match.");
+      return;
+    }
+    var cq = $("msCatSearch").value.trim().toLowerCase();
+    var cats = state.categories.filter(function (c) { return !cq || c.toLowerCase().indexOf(cq) > -1; });
+    $("msCatList").innerHTML = cats.length
+      ? cats.map(function (c) {
+          return '<button class="ms__catrow" data-cat="' + esc(c) + '"><span>' + esc(c) + "</span>" + ICO.chev + "</button>";
+        }).join("")
+      : mEmpty("No categories match.");
+  }
+
+  /* ---------- Category Details and its sheets (1994:33216, 1994:32859, 1994:32845) ---------- */
+  function renderCat() {
+    var name = catOpen, list = tagsInCategory(name), meta = state.catMeta[name];
+    var ents = list.reduce(function (n, t) { return n + taggedCount(t); }, 0);
+    var general = name === "General";
+    $("cdBody").innerHTML = '<div class="cd__card' + (general ? " cd__card--gen" : "") + '">' +
+      '<div class="cd__top"><p class="cd__name">' + esc(name) + "</p>" +
+      (!general && meta ? '<p class="cd__by">' + ICO.who + "Created by: <b>" + esc(meta.by) + " • " + esc(meta.on) + "</b></p>" : "") +
+      "</div>" +
+      '<div class="cd__stats">' +
+        '<div class="cd__stat"><b class="cd__num">' + list.length + "</b><span>Linked<br>Tags</span></div>" +
+        '<div class="cd__stat"><b class="cd__num">' + ents + "</b><span>Linked<br>Entities</span></div>" +
+      "</div></div>";
+    $("cdFoot").hidden = general || !isAdmin();
+  }
+  function openCat(name) {
+    if (state.categories.indexOf(name) < 0) return;
+    catOpen = name;
+    renderCat();
+    openSheet($("catSheet"));
+  }
+  function openNewCategory(after) {
+    openName({ title: "Create New Category", label: "Enter Category Name", ok: "Create",
+      submit: function (raw) {
+        var err = addCategory(raw);
+        if (err) return err;
+        var made = state.categories[state.categories.length - 1];
+        if (after) after(made); else { renderModule(); toast(made + " created", true); }
+        return null;
+      } });
+  }
+  function openEditCategory(name) {
+    openName({ title: "Edit Category", label: "Enter Category Name", ok: "Save", value: name,
+      submit: function (raw) {
+        var err = renameCategory(name, raw);
+        if (err) return err;
+        catOpen = raw.trim().replace(/\s+/g, " ");
+        renderCat(); renderModule();
+        return null;
+      } });
+  }
+  function askDeleteCategory(name) {
+    var n = tagsInCategory(name).length;
+    askConfirm({
+      title: "Delete Category?", yes: "Delete",
+      html: n
+        ? "This category contains active tags. If you delete this category, the tags contained in it will be moved to <b>General.</b>"
+        : "This category has no tags in it. Deleting it cannot be undone.",
+      onYes: function () {
+        if (!deleteCategory(name)) return;
+        closeSheets(); renderModule();
+        toast(name + " deleted" + (n ? ". " + n + (n === 1 ? " tag" : " tags") + " moved to General" : ""), true);
+      }
+    });
+  }
+
+  /* ---------- the name sheet and Select Entity: raised above everything else ---------- */
+  var TOPS = ["nameSheet", "entitySheet"];
+  var nsSubmit = null, esDraft = [];
+
+  function openTop(id) {
+    hideToast();
+    TOPS.forEach(function (s) { $(s).classList.toggle("is-open", s === id); });
+    $("scrim2").classList.add("is-open");
+  }
+  function closeTop() {
+    TOPS.forEach(function (s) { $(s).classList.remove("is-open"); });
+    $("scrim2").classList.remove("is-open");
+    nsSubmit = null;
+  }
+  function topOpen() { return $("scrim2").classList.contains("is-open"); }
+
+  /* one single-field sheet for every "name this" job: o.submit returns an error or null */
+  function openName(o) {
+    $("nsTitle").textContent = o.title;
+    $("nsLabel").textContent = o.label;
+    $("nsOk").textContent = o.ok;
+    $("nsInput").value = o.value || "";
+    $("nsErr").textContent = "";
+    openTop("nameSheet");
+    nsSubmit = o.submit;
+    setTimeout(function () { try { $("nsInput").focus({ preventScroll: true }); } catch (e) { /* not focusable yet */ } }, 280);
+  }
+  function submitName() {
+    if (!nsSubmit) return;
+    var fn = nsSubmit, err = fn($("nsInput").value);
+    if (err) { $("nsErr").textContent = err; return; }
+    closeTop();
+  }
+
+  function renderEntitySheet() {
+    $("esCount").textContent = esDraft.length + " Selected";
+    $("esList").innerHTML = ENTITY_TYPES.map(function (ty) {
+      var on = esDraft.indexOf(ty) > -1;
+      return '<button class="es__row' + (on ? " is-on" : "") + '" data-etype="' + ty + '" role="checkbox" aria-checked="' +
+        (on ? "true" : "false") + '"><span>' + ty + '</span><span class="flt__box">' + svgTick2 + "</span></button>";
+    }).join("");
+  }
+  function renderCsEntity() {
+    var b = $("csEntityBtn");
+    b.textContent = csTypes.length ? csTypes.join(", ") : "Choose Entity Type";
+    b.classList.toggle("is-empty", !csTypes.length);
+  }
+
+  /* ---------- module events ---------- */
+  screen.addEventListener("click", function (e) {
+    var el, t;
+
+    if (e.target.closest("#moreBtn")) {
+      var open = !$("moreMenu").classList.contains("is-open");
+      $("moreMenu").classList.toggle("is-open", open);
+      $("moreBtn").setAttribute("aria-expanded", open ? "true" : "false");
+      return;
+    }
+    if ((el = e.target.closest("[data-go]"))) { go(el.getAttribute("data-go")); return; }
+    closeMenu();                                   /* any other tap dismisses the menu */
+
+    /* back from the animal page: to whatever opened it, or to the hub above it */
+    if (e.target.closest("#animalBack")) { if (nav.length > 1) back(); else go("hub"); return; }
+    if (e.target.closest("[data-back]")) { back(); return; }
+
+    /* shared by the hub and Tags Master */
+    if ((el = e.target.closest("[data-hubtag]"))) { go("elist", { id: el.getAttribute("data-hubtag") }); return; }
+    if ((el = e.target.closest("[data-roles]"))) { openRoles(el.getAttribute("data-roles")); return; }
+
+    /* Tag Details on the animal page: the count is now a way in */
+    if (e.target.closest("#tdEntities")) { t = activeTagId; if (t) go("elist", { id: t }); return; }
+
+    /* hub */
+    if ((el = e.target.closest("[data-hubtab]"))) { hubTab = el.getAttribute("data-hubtab"); renderModule(); return; }
+    if ((el = e.target.closest("[data-hubtype]"))) { hubType = el.getAttribute("data-hubtype"); renderModule(); return; }
+    if (e.target.closest("#hubFilt")) { openFilter(hubCtx()); return; }
+    if (e.target.closest("#hubFab")) {
+      if (hubTab === "public") openCreate("", "hub"); else openNewPrivate();
+      return;
+    }
+
+    /* entity list */
+    if ((el = e.target.closest("[data-elview]"))) { elistView = el.getAttribute("data-elview"); renderElist(); return; }
+    if ((el = e.target.closest("[data-eltype]"))) { elistType = el.getAttribute("data-eltype"); renderElist(); return; }
+    if (e.target.closest("#elFilt")) { openFilter("elist"); return; }
+    if ((el = e.target.closest("[data-elrow]"))) {
+      if (el.hasAttribute("data-shera")) go("animal");
+      else toast("Only Shera’s page is built in this prototype", true);
+      return;
+    }
+    if (e.target.closest("[data-elshare-toggle]")) { elShareOpen = !elShareOpen; renderElist(); return; }
+    if (e.target.closest("#elShareSw")) {
+      t = tag(elistTag); t.shared = !t.shared;
+      save(); renderElist(); renderApplied();
+      return;
+    }
+
+    /* Tags Master */
+    if ((el = e.target.closest("[data-mview]"))) { masterView = el.getAttribute("data-mview"); setDial(false); renderModule(); return; }
+    if ((el = e.target.closest("[data-mcat]"))) { masterCat = el.getAttribute("data-mcat"); renderMaster(); return; }
+    if (e.target.closest("#msFilt")) { openFilter("master"); return; }
+    if (e.target.closest("#msFab")) { setDial(!dialOpen); return; }
+    if ((el = e.target.closest("[data-dial]"))) {
+      setDial(false);
+      if (el.getAttribute("data-dial") === "cat") openNewCategory(); else openCreate("", "master");
+      return;
+    }
+    if ((el = e.target.closest("[data-cat]"))) { openCat(el.getAttribute("data-cat")); return; }
+    if (e.target.closest("#cdEdit")) { openEditCategory(catOpen); return; }
+    if (e.target.closest("#cdDel")) { askDeleteCategory(catOpen); return; }
+
+    /* the raised sheets */
+    if (e.target.closest("[data-topclose]")) { closeTop(); return; }
+    if (e.target.closest("#nsOk")) { submitName(); return; }
+    if (e.target.closest("#csEntityBtn")) { esDraft = csTypes.slice(); renderEntitySheet(); openTop("entitySheet"); return; }
+    if ((el = e.target.closest("[data-etype]"))) {
+      var ty = el.getAttribute("data-etype"), at = esDraft.indexOf(ty);
+      if (at > -1) esDraft.splice(at, 1); else esDraft.push(ty);
+      renderEntitySheet(); return;
+    }
+    if (e.target.closest("#esAll")) {
+      esDraft = esDraft.length === ENTITY_TYPES.length ? [] : ENTITY_TYPES.slice();
+      renderEntitySheet(); return;
+    }
+    if (e.target.closest("#esDone")) {
+      /* kept in the canonical order, whatever order they were ticked in */
+      csTypes = ENTITY_TYPES.filter(function (x) { return esDraft.indexOf(x) > -1; });
+      renderCsEntity(); closeTop(); return;
+    }
+    if (dialOpen && !e.target.closest("#msDial")) setDial(false);
+  });
+
+  $("scrim2").addEventListener("click", closeTop);
+  $("nsInput").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitName(); } });
+  $("nsInput").addEventListener("input", function () { $("nsErr").textContent = ""; });
+  ["hubSearch", "elSearch", "msSearch", "msCatSearch"].forEach(function (id) {
+    $(id).addEventListener("input", renderModule);
+  });
+  $("rsSearch").addEventListener("input", renderRoles);
+
+  /* outside the phone, like the role switch, so it costs no taps */
+  $("whereSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-where]");
+    if (b) jump(b.getAttribute("data-where"));
+  });
+  /* what a role may do differs on every module screen and in Category Details */
+  $("roleSeg").addEventListener("click", function () {
+    renderModule();
+    if ($("catSheet").classList.contains("is-open")) renderCat();
+  });
+  $("resetBtn").addEventListener("click", function () {
+    hubTab = "public"; hubType = "Animal"; masterView = "tags"; masterCat = "All";
+    ["hubSearch", "elSearch", "msSearch", "msCatSearch", "rsSearch"].forEach(function (id) { $(id).value = ""; });
+    jump("animal");
+  });
+
+  /* PROTOTYPE ONLY: a handle for tools/smoke.mjs. Nothing in the page reads it. */
+  window.__antz = {
+    state: function () { return state; }, tag: tag, ENTITY_TYPES: ENTITY_TYPES,
+    addCategory: addCategory, renameCategory: renameCategory, deleteCategory: deleteCategory,
+    tagsInCategory: tagsInCategory, catOf: catOf, entitiesFor: entitiesFor, taggedCount: taggedCount,
+    go: go, back: back
+  };
+
   state = load();
   renderAll();
+  showNav();
 })();
 </script>

@@ -76,6 +76,24 @@ quick-add row does its only real job.
 Tag History, manual removal, the `+40` header overflow, and the Public/Private
 split *as a filter on the viewing list*.
 
+## The rest of the module (added 2026-12-10)
+
+My Tags Hub, the Tag Entity List, Roles Notified, Tags Master and the category
+sheets were added from the Figma journey, section `1994:32828`. The add flow above
+was kept as it is. The full reasoning is in
+`docs/superpowers/specs/2026-12-10-tag-module-screens-design.md`; the decisions that
+depart from Figma are:
+
+- **No permission sheet, no speed-dial on the animal page.** Both were removed by
+  this redesign and stay removed. Tags Master keeps a **+** that opens two actions,
+  and they are labelled.
+- **A private tag is still only a name.** The hub's **+** on Private Tags asks for
+  one field, as the add sheet does.
+- **Roles are now notified.** The constraint above ("nothing is alerted") predates
+  Roles to Notify on Create New Tag. Roles Notified shows who a public tag tells.
+- **Taps in the module are not counted**, so the ledger keeps its meaning.
+- **Entities other than animals** get a plainer card; Figma draws only the animal one.
+
 ## Open questions
 
 - Should the quick-add row be per-user, per-species, or per-enclosure? It is
